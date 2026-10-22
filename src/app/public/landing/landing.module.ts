@@ -15,6 +15,7 @@ import { CtaBannerComponent } from './components/cta-banner/cta-banner.component
 import { FooterComponent } from './components/footer/footer.component';
 import { WhatsappMockComponent } from './components/whatsapp-mock/whatsapp-mock.component';
 import { DashboardMockComponent } from './components/dashboard-mock/dashboard-mock.component';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -30,6 +31,6 @@ import { DashboardMockComponent } from './components/dashboard-mock/dashboard-mo
     WhatsappMockComponent,
     DashboardMockComponent,
   ],
-  imports: [CommonModule, RouterModule, LandingRoutingModule, SharedModule],
+  imports: [CommonModule, RouterModule, LandingRoutingModule, SharedModule, FormsModule],
 })
 export class LandingModule {}

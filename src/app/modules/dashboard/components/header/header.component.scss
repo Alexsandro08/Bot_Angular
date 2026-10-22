@@ -419,6 +419,36 @@
   animation: pulseRing 1.5s ease-out infinite;
 }
 
+.btn-gerenciar-assinatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #363b4a;
+  background: #1b1e29;
+  color: #ccc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 14px;
+    color: #4f8cff;
+  }
+
+  &:hover {
+    background: rgba(79, 140, 255, 0.12);
+    border-color: #4f8cff;
+    color: #fff;
+  }
+}
+
+
 // ============================================================
 // HAMBURGUER (só mobile)
 // ============================================================

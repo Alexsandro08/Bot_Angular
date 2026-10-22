@@ -1,0 +1,145 @@
+<div class="fundo" (click)="fechar.emit()">
+  <div #folha class="folha" role="dialog" aria-modal="true" aria-labelledby="modal-titulo"
+       (click)="$event.stopPropagation()">
+
+    <!-- ============ fotos ============ -->
+    <div class="topo">
+      @if (fotos.length) {
+        <div #galeria class="galeria" tabindex="0" aria-label="Fotos do produto" (scroll)="aoRolarGaleria()">
+          @for (f of fotos; track $index) {
+            <img class="foto" [src]="f"
+                 [alt]="produto.nome + (fotos.length > 1 ? ' (foto ' + ($index + 1) + ' de ' + fotos.length + ')' : '')" />
+          }
+        </div>
+        @if (fotos.length > 1) {
+          <button type="button" class="seta esq" (click)="irParaFoto(fotoAtual - 1)"
+                  [disabled]="fotoAtual === 0" aria-label="Foto anterior">
+            <app-cw-icone nome="esquerda" [tamanho]="20" />
+          </button>
+          <button type="button" class="seta dir" (click)="irParaFoto(fotoAtual + 1)"
+                  [disabled]="fotoAtual === fotos.length - 1" aria-label="Próxima foto">
+            <app-cw-icone nome="direita" [tamanho]="20" />
+          </button>
+          <div class="pontos" aria-hidden="true">
+            @for (f of fotos; track $index) {
+              <span class="ponto" [class.ativo]="$index === fotoAtual"></span>
+            }
+          </div>
+        }
+      } @else {
+        <div class="foto sem-foto" aria-hidden="true">{{ inicial }}</div>
+      }
+      <button #botaoFechar type="button" class="fechar" (click)="fechar.emit()" aria-label="Fechar">
+        <app-cw-icone nome="fechar" [tamanho]="20" />
+      </button>
+    </div>
+
+    <!-- ============ nome e preço ============ -->
+    <div class="conteudo">
+      <h2 id="modal-titulo">{{ produto.nome }}</h2>
+      <p class="descricao">{{ produto.descricao }}</p>
+      <p class="preco">{{ produto.precoCentavos | brl }}</p>
+    </div>
+
+    <!-- ============ grupos de opções (obrigatórios e adicionais) ============ -->
+    @for (g of grupos; track g.id) {
+      <section class="grupo" [class.invalido]="tentou && !grupoValido(g)">
+        <header class="grupo-cab">
+          <div>
+            <h3>{{ g.titulo }}</h3>
+            <span class="regra">{{ regra(g) }}</span>
+          </div>
+          @if (g.minimo > 0) {
+            <span class="selo" [class.selo-ok]="grupoValido(g)">{{ grupoValido(g) ? 'Ok' : 'Obrigatório' }}</span>
+          }
+        </header>
+
+        @if (g.maximo === 1) {
+          <div role="radiogroup" [attr.aria-label]="g.titulo">
+            @for (o of g.opcoes; track o.id) {
+              <button type="button" class="opcao" role="radio" [attr.aria-checked]="qtdOpcao(g, o) > 0"
+                      (click)="escolher(g, o)">
+                <span class="radio" [class.marcado]="qtdOpcao(g, o) > 0"></span>
+                <span class="opcao-nome">{{ o.nome }}</span>
+                @if (o.precoCentavos) {
+                  <span class="opcao-preco">+ {{ o.precoCentavos | brl }}</span>
+                }
+              </button>
+            }
+          </div>
+        } @else {
+          @for (o of g.opcoes; track o.id) {
+            <div class="opcao">
+              <span class="opcao-nome">{{ o.nome }}</span>
+              @if (o.precoCentavos) {
+                <span class="opcao-preco">+ {{ o.precoCentavos | brl }}</span>
+              }
+              <div class="mini" role="group" [attr.aria-label]="'Quantidade de ' + o.nome">
+                @if (qtdOpcao(g, o) > 0) {
+                  <button type="button" (click)="alterarOpcao(g, o, -1)" [attr.aria-label]="'Remover ' + o.nome">
+                    <app-cw-icone nome="menos" [tamanho]="16" />
+                  </button>
+                  <span aria-live="polite">{{ qtdOpcao(g, o) }}</span>
+                }
+                <button type="button" class="mais" (click)="alterarOpcao(g, o, 1)"
+                        [disabled]="totalGrupo(g) >= g.maximo" [attr.aria-label]="'Adicionar ' + o.nome">
+                  <app-cw-icone nome="mais" [tamanho]="16" />
+                </button>
+              </div>
+            </div>
+          }
+        }
+
+        @if (tentou && !grupoValido(g)) {
+          <p class="erro" role="alert">{{ mensagemErro(g) }}</p>
+        }
+      </section>
+    }
+
+    <!-- ============ retirar ingredientes ============ -->
+    @if (ingredientes.length) {
+      <section class="grupo">
+        <header class="grupo-cab">
+          <div>
+            <h3>Retirar ingredientes</h3>
+            <span class="regra">Toque no que você não quer</span>
+          </div>
+        </header>
+        <div class="chips">
+          @for (i of ingredientes; track i) {
+            <button type="button" class="chip" [class.ativo]="removidos.has(i)"
+                    [attr.aria-pressed]="removidos.has(i)" (click)="alternarRemovido(i)">
+              @if (removidos.has(i)) { <app-cw-icone nome="check" [tamanho]="14" /> }
+              Sem {{ i.toLowerCase() }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ============ observação ============ -->
+    <section class="grupo">
+      <label class="rotulo-obs" for="observacao">Alguma observação?</label>
+      <textarea id="observacao" rows="3" [maxlength]="limiteObs" [(ngModel)]="observacao"
+                placeholder="Ex.: pão bem tostado, molho à parte"></textarea>
+      <span class="contador">{{ observacao.length }}/{{ limiteObs }}</span>
+    </section>
+
+    <!-- ============ rodapé ============ -->
+    <div class="rodape">
+      <div class="stepper" role="group" aria-label="Quantidade">
+        <button type="button" (click)="alterar(-1)" [disabled]="quantidade === 1" aria-label="Diminuir quantidade">
+          <app-cw-icone nome="menos" [tamanho]="18" />
+        </button>
+        <span aria-live="polite">{{ quantidade }}</span>
+        <button type="button" (click)="alterar(1)" aria-label="Aumentar quantidade">
+          <app-cw-icone nome="mais" [tamanho]="18" />
+        </button>
+      </div>
+      <button type="button" class="adicionar" (click)="adicionar()">
+        <span>Adicionar</span>
+        <span>{{ totalCentavos | brl }}</span>
+      </button>
+    </div>
+  </div>
+</div>

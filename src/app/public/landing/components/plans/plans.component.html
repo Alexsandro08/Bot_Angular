@@ -16,8 +16,13 @@
       <div class="plan-price" *ngIf="plan.price">
         {{ plan.price }}<span>{{ plan.priceSuffix }}</span>
       </div>
+      <div
+        class="plan-price plan-price-skeleton"
+        *ngIf="plan.tipo && carregandoPrecos"
+      >
+        &nbsp;
+      </div>
       <div class="plan-consult" *ngIf="plan.consult">{{ plan.consult }}</div>
-
       <ul class="plan-features">
         <li *ngFor="let feature of plan.features">
           <svg
@@ -32,14 +37,60 @@
         </li>
       </ul>
 
-      <a
-        routerLink="/cadastro"
+      <button
+        type="button"
         class="btn btn-block"
         [class.btn-primary]="plan.ctaStyle === 'primary'"
         [class.btn-outline]="plan.ctaStyle === 'outline'"
+        (click)="onCtaClick(plan)"
       >
         {{ plan.ctaLabel }}
-      </a>
+      </button>
     </div>
   </div>
 </section>
+
+<!-- Modal de captura de e-mail, antes de iniciar o checkout -->
+<div
+  class="email-modal-backdrop"
+  *ngIf="planoSelecionado"
+  (click)="fecharModal()"
+>
+  <div class="email-modal" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="email-modal-close"
+      (click)="fecharModal()"
+      [disabled]="enviando"
+      aria-label="Fechar"
+    >
+      &times;
+    </button>
+
+    <h3>Assinar {{ planoSelecionado.name }}</h3>
+    <p class="email-modal-desc">
+      Informe seu e-mail para continuar para o pagamento.
+    </p>
+
+    <input
+      type="email"
+      [(ngModel)]="email"
+      placeholder="Seu melhor e-mail"
+      class="input-email"
+      [disabled]="enviando"
+      (keyup.enter)="confirmarEmail()"
+      autofocus
+    />
+
+    <p class="email-modal-erro" *ngIf="erro">{{ erro }}</p>
+
+    <button
+      type="button"
+      class="btn btn-primary btn-block"
+      [disabled]="enviando"
+      (click)="confirmarEmail()"
+    >
+      {{ enviando ? "Aguarde..." : "Continuar para o pagamento" }}
+    </button>
+  </div>
+</div>

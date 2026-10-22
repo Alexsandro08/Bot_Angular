@@ -1,0 +1,21 @@
+<button type="button" class="card" [class.esgotado]="produto.disponivel === false"
+        [disabled]="produto.disponivel === false" (click)="abrir.emit(produto)">
+  @if (produto.foto) {
+    <img class="foto" [src]="produto.foto" [alt]="produto.nome" loading="lazy" />
+  } @else {
+    <span class="foto sem-foto" aria-hidden="true">{{ inicial }}</span>
+  }
+  @if (produto.disponivel === false) {
+    <span class="selo-esgotado">Esgotado</span>
+  }
+  <span class="corpo">
+    <span class="nome">{{ produto.nome }}</span>
+    <span class="desc">{{ produto.descricao }}</span>
+    <span class="rodape">
+      <span class="preco">{{ produto.precoCentavos | brl }}</span>
+      @if (produto.disponivel !== false) {
+        <span class="mais" aria-hidden="true"><app-cw-icone nome="mais" [tamanho]="18" /></span>
+      }
+    </span>
+  </span>
+</button>

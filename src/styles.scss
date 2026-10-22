@@ -1,6 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 @import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css");
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 * {
   margin: 0;
@@ -102,13 +102,16 @@ body {
 :root {
   --green: #16803c;
   --green-dark: #0e5f2b;
-  --green-light: #e8f5ec;
+  --green-light: #d4f0dd;
   --ink: #14181a;
+  --danger: #f70506;
   --gray-700: #4b5563;
   --gray-500: #6b7280;
+  --gray-300: #d1d5db;
+  --gray-400: #9aa3af;
   --gray-200: #e5e7eb;
   --gray-100: #f3f4f6;
-  --bg: #ffffff;
+  --bg: #eef1ef;
   --white: #ffffff;
   --radius: 12px;
   --wa-bg: #e5ddd3;
@@ -119,7 +122,11 @@ body {
 body.theme-light {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -163,7 +170,7 @@ html {
 }
 .btn-primary {
   background: var(--green);
-  color: var(--white)!important;
+  color: var(--white) !important;
 }
 .btn-primary:hover {
   background: var(--green-dark);
@@ -195,7 +202,9 @@ section {
 .reveal-init {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
 }
 .reveal-visible {
   opacity: 1;
@@ -245,5 +254,496 @@ section {
     transition: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ============================================================
+   MODAL — GERENCIAR ASSINATURA
+   SweetAlert2
+============================================================ */
+
+.assinatura-popup {
+  width: 570px !important;
+  max-width: calc(100vw - 28px) !important;
+
+  padding: 28px !important;
+
+  border-radius: 16px !important;
+
+  background: linear-gradient(
+    145deg,
+    #202b42 0%,
+    #182237 100%
+  ) !important;
+
+  border: 1px solid rgba(108, 151, 220, 0.25) !important;
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.55),
+    0 0 35px rgba(37, 99, 235, 0.08) !important;
+
+  box-sizing: border-box;
+
+  animation: assinaturaModalIn 0.2s ease-out;
+}
+
+
+/* ============================================================
+   HEADER
+============================================================ */
+
+.assinatura-header {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 16px;
+
+  text-align: left;
+
+  padding-right: 30px;
+
+  margin-bottom: 24px;
+}
+
+
+.assinatura-header-icon {
+  width: 58px;
+  height: 58px;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #315da8,
+    #234477
+  );
+
+  border: 1px solid rgba(90, 150, 255, 0.3);
+
+  color: #8bb8ff;
+
+  font-size: 25px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+
+.assinatura-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+
+.assinatura-header-content h2 {
+  margin: 2px 0 5px;
+
+  color: #f5f7fb;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  line-height: 1.2;
+
+  text-align: left;
+}
+
+
+.assinatura-header-content p {
+  margin: 0;
+
+  max-width: 390px;
+
+  color: #8e9ab0;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+
+/* ============================================================
+   CARD DO PLANO
+============================================================ */
+
+.assinatura-plano {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 16px;
+
+  width: 100%;
+
+  padding: 18px;
+
+  box-sizing: border-box;
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(35, 55, 88, 0.9),
+    rgba(27, 42, 68, 0.9)
+  );
+
+  border: 1px solid rgba(64, 132, 255, 0.65);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+
+  text-align: left;
+}
+
+
+.assinatura-plano-icon {
+  width: 52px;
+  height: 52px;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: rgba(41, 103, 214, 0.25);
+
+  border: 1px solid rgba(64, 132, 255, 0.5);
+
+  color: #82adff;
+
+  font-size: 22px;
+}
+
+
+.assinatura-plano-info {
+  flex: 1;
+  min-width: 0;
+}
+
+
+.assinatura-label {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #9aa6bb;
+
+  font-size: 12px;
+}
+
+
+.assinatura-plano-info h3 {
+  margin: 0 0 12px;
+
+  color: #fff;
+
+  font-size: 22px;
+  font-weight: 700;
+
+  line-height: 1.2;
+}
+
+
+/* ============================================================
+   DETALHES
+============================================================ */
+
+.assinatura-detalhes {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.assinatura-detalhe {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #c5ccda;
+
+  font-size: 13px;
+
+  line-height: 1.3;
+}
+
+
+.assinatura-detalhe > i {
+  width: 17px;
+
+  flex-shrink: 0;
+
+  color: #d9e0ec;
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+
+.assinatura-detalhe strong {
+  color: #f0f3f8;
+
+  font-weight: 600;
+}
+
+
+.assinatura-status {
+  color: #22c55e !important;
+
+  text-transform: lowercase;
+}
+
+
+/* ============================================================
+   BOTÃO X DO SWEETALERT
+============================================================ */
+
+.assinatura-popup .swal2-close {
+  position: absolute;
+
+  top: 12px;
+  right: 12px;
+
+  width: 32px;
+  height: 32px;
+
+  margin: 0;
+
+  color: #a7b0c0 !important;
+
+  font-size: 25px !important;
+  font-weight: 300;
+
+  border-radius: 8px;
+
+  outline: none;
+
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+
+.assinatura-popup .swal2-close:hover {
+  color: #fff !important;
+
+  background: rgba(255, 255, 255, 0.07);
+}
+
+
+/* ============================================================
+   ÁREA DOS BOTÕES
+============================================================ */
+
+.assinatura-actions {
+  display: grid !important;
+
+  grid-template-columns:
+    1fr
+    1.15fr
+    auto;
+
+  gap: 12px;
+
+  width: 100%;
+
+  margin-top: 23px !important;
+
+  padding: 0 !important;
+}
+
+
+/* ============================================================
+   BOTÕES
+============================================================ */
+
+.assinatura-actions button {
+  min-height: 46px;
+
+  margin: 0 !important;
+
+  padding: 0 17px !important;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  border: none !important;
+
+  border-radius: 7px !important;
+
+  font-family: inherit;
+
+  font-size: 13px !important;
+
+  font-weight: 600 !important;
+
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s,
+    filter 0.15s,
+    box-shadow 0.15s;
+}
+
+
+.assinatura-actions button:hover {
+  transform: translateY(-1px);
+
+  filter: brightness(1.08);
+}
+
+
+.assinatura-actions button:active {
+  transform: translateY(0);
+}
+
+
+/* ============================================================
+   UPGRADE
+============================================================ */
+
+.assinatura-btn-upgrade {
+  color: #fff !important;
+
+  background: linear-gradient(
+    135deg,
+    #3978ed,
+    #4aa9ed
+  ) !important;
+
+  box-shadow:
+    0 6px 18px rgba(43, 112, 235, 0.25);
+}
+
+
+.assinatura-btn-upgrade i {
+  font-size: 15px;
+}
+
+
+/* ============================================================
+   CANCELAR
+============================================================ */
+
+.assinatura-btn-cancel {
+  color: #fff !important;
+
+  background: linear-gradient(
+    135deg,
+    #ef4444,
+    #dc3d35
+  ) !important;
+
+  box-shadow:
+    0 6px 18px rgba(220, 62, 53, 0.18);
+}
+
+
+.assinatura-btn-cancel i {
+  font-size: 15px;
+}
+
+
+/* ============================================================
+   FECHAR
+============================================================ */
+
+.assinatura-btn-close {
+  min-width: 110px;
+
+  color: #e2e6ed !important;
+
+  background: linear-gradient(
+    145deg,
+    #46546a,
+    #39465a
+  ) !important;
+}
+
+
+.assinatura-btn-close i {
+  font-size: 14px;
+}
+
+
+/* ============================================================
+   ANIMAÇÃO
+============================================================ */
+
+@keyframes assinaturaModalIn {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(10px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+
+  .assinatura-popup {
+    width: calc(100vw - 28px) !important;
+
+    padding: 22px !important;
+  }
+
+  .assinatura-header-content h2 {
+    font-size: 21px;
+  }
+
+  .assinatura-plano {
+    padding: 15px;
+  }
+
+  .assinatura-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .assinatura-actions button {
+    width: 100%;
+  }
+
+  .assinatura-btn-close {
+    min-width: 0;
   }
 }

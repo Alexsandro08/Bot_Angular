@@ -53,12 +53,12 @@ export class ProdutosComponent implements OnInit {
   constructor(
     private produtosService: ProdutosService,
     private auth: AuthService,
-    private tourService: TourService
+    private tourService: TourService,
   ) {}
 
   ngAfterViewInit(): void {
-  setTimeout(() => this.tourService.verificarEIniciar('produtos'), 800);
-}
+    setTimeout(() => this.tourService.verificarEIniciar('produtos'), 800);
+  }
 
   ngOnInit(): void {
     this.carregar();
@@ -115,19 +115,41 @@ export class ProdutosComponent implements OnInit {
         ? this.produtosService.editar(this.indexAtual, this.form)
         : this.produtosService.adicionar(this.form);
 
-    obs.subscribe((res: any) => {
-      if (res.ok) {
-        this.fecharModal();
-        this.carregar();
+    obs.subscribe({
+      next: (res: any) => {
+        if (res.ok) {
+          this.fecharModal();
+          this.carregar();
+          Swal.fire({
+            title: 'Salvo!',
+            icon: 'success',
+            timer: 1500,
+            showConfirmButton: false,
+          });
+        }
+      },
+      error: (err: any) => {
+        // Backend retorna { erro: { nome: ["mensagem específica..."] } }
+        // pra erros de validação (ex: nome duplicado, 409) ou de campo
+        // (400). Mostra a mensagem específica quando existir; senão,
+        // uma mensagem genérica.
+        const camposComErro = err?.error?.erro as
+          | Record<string, string[]>
+          | undefined;
+        const mensagem =
+          (camposComErro && Object.values(camposComErro)[0]?.[0]) ||
+          'Não foi possível salvar o produto. Tente novamente.';
+
         Swal.fire({
-          title: 'Salvo!',
-          icon: 'success',
-          timer: 1500,
-          showConfirmButton: false,
+          title: 'Ops!',
+          text: mensagem,
+          icon: 'error',
+          confirmButtonText: 'Entendi',
         });
-      }
+      },
     });
   }
+
   fecharModal() {
     this.modalAberto = false;
   }

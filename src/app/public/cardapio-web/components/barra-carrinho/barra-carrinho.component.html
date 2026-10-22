@@ -1,0 +1,23 @@
+<ng-container *ngIf="carrinho.quantidade$ | async as qtd">
+  <div class="barra">
+    <a
+      class="botao"
+      routerLink="checkout"
+      [attr.aria-label]="
+        'Ver carrinho, ' + qtd + (qtd === 1 ? ' item' : ' itens')
+      "
+    >
+      <span class="esquerda">
+        <span class="sacola">
+          <app-cw-icone nome="sacola" [tamanho]="22"></app-cw-icone>
+          <span class="contagem">{{ qtd }}</span>
+        </span>
+        <span class="total">
+          <small>Total do pedido</small>
+          <strong>{{ carrinho.subtotal$ | async | brl }}</strong>
+        </span>
+      </span>
+      <span class="cta">Ver Carrinho</span>
+    </a>
+  </div>
+</ng-container>

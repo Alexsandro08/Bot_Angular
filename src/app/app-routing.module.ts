@@ -5,6 +5,13 @@ import { AdminGuard } from './guards/admin.guard';
 
 const routes: Routes = [
   {
+    path: 'cardapio/:slug',
+    loadChildren: () =>
+      import('./public/cardapio-web/cardapio-web.module').then(
+        (m) => m.CardapioWebModule,
+      ),
+  },
+  {
     path: '',
     loadChildren: () =>
       import('./public/public.module').then((m) => m.PublicModule),
@@ -28,7 +35,7 @@ const routes: Routes = [
       import('./modules/admin/admin.module').then((m) => m.AdminModule),
     canActivate: [AdminGuard],
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', redirectTo: '' }, // sempre por último
 ];
 
 @NgModule({

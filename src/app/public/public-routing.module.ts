@@ -9,7 +9,11 @@ const routes: Routes = [
   },
   // Próximas rotas públicas (ainda não criadas):
   // { path: 'planos', loadChildren: () => import('./planos/planos.module')... },
-  // { path: 'cadastro', loadChildren: () => import('./cadastro/cadastro.module')... },
+  {
+    path: 'cadastro',
+    loadChildren: () =>
+      import('./cadastro/cadastro.module').then((m) => m.CadastroModule),
+  },
   // { path: 'login', loadChildren: () => import('./login/login.module')... },
 ];
 

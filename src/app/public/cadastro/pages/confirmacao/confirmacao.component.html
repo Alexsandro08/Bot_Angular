@@ -1,0 +1,108 @@
+<app-wizard-shell [activeStep]="3" *ngIf="!concluido">
+  <div class="section-title">
+    <div class="icon-badge">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#1a9d5c"
+        stroke-width="2"
+      >
+        <path d="M9 11l3 3L22 4" />
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+      </svg>
+    </div>
+    <div>
+      <h1>Revise e confirme</h1>
+      <p class="subtitle">
+        Confira as informações antes de finalizar seu cadastro.
+      </p>
+    </div>
+  </div>
+
+  <div class="resumo-card">
+    <div class="resumo-linha">
+      <span class="resumo-label">Restaurante</span>
+      <span class="resumo-valor">{{ wizard.dadosRestaurante.nome }}</span>
+    </div>
+    <div class="resumo-linha">
+      <span class="resumo-label">WhatsApp</span>
+      <span class="resumo-valor">{{ wizard.dadosRestaurante.telefone }}</span>
+    </div>
+    <div class="resumo-linha">
+      <span class="resumo-label">Endereço</span>
+      <span class="resumo-valor">
+        {{ wizard.dadosRestaurante.rua }},
+        {{ wizard.dadosRestaurante.numero }} —
+        {{ wizard.dadosRestaurante.bairro }},
+        {{ wizard.dadosRestaurante.cidade }}/{{ wizard.dadosRestaurante.uf }}
+      </span>
+    </div>
+    <div class="resumo-linha">
+      <span class="resumo-label">Horário</span>
+    </div>
+    <div class="resumo-linha" *ngIf="wizard.dadosRestaurante.cnpj">
+      <span class="resumo-label">CNPJ</span>
+      <span class="resumo-valor">{{ wizard.dadosRestaurante.cnpj }}</span>
+    </div>
+    <div class="resumo-linha">
+      <span class="resumo-label">Cardápio</span>
+      <span class="resumo-valor" *ngIf="wizard.cardapioFotos.length">
+        {{ wizard.cardapioFotos.length }} foto(s) enviada(s)
+      </span>
+      <span
+        class="resumo-valor resumo-valor--muted"
+        *ngIf="!wizard.cardapioFotos.length"
+      >
+        Não enviado (pode fazer depois)
+      </span>
+    </div>
+  </div>
+
+  <p class="erro-geral" *ngIf="erro">{{ erro }}</p>
+
+  <button
+    type="button"
+    class="btn-primary-action btn-block"
+    (click)="confirmar()"
+    [disabled]="finalizando"
+  >
+    {{ finalizando ? "Finalizando..." : "Confirmar e criar minha conta" }}
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  </button>
+</app-wizard-shell>
+
+<div class="page page--sucesso" *ngIf="concluido">
+  <div class="sucesso-content">
+    <div class="sucesso-icon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        width="36"
+        height="36"
+      >
+        <path d="M20 6L9 17l-5-5" />
+      </svg>
+    </div>
+    <h1>Tudo pronto!</h1>
+    <p>
+      Enviamos suas credenciais de acesso por e-mail. Confira sua caixa de
+      entrada (e o spam, por garantia).
+    </p>
+    <button type="button" class="btn-primary-action" (click)="irParaLogin()">
+      Ir para o login
+    </button>
+  </div>
+</div>

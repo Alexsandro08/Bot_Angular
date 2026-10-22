@@ -2,8 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { ScriptLoaderService } from '../../../services/script-loader.service';
 
 declare var particlesJS: any;
+
+const PARTICLES_SRC =
+  'https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js';
 
 @Component({
   selector: 'app-login',
@@ -11,7 +15,9 @@ declare var particlesJS: any;
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+  private scriptLoader = inject(ScriptLoaderService);
+
   private iniciarParticles(): void {
     particlesJS('particles-js', {
       particles: {
@@ -53,7 +59,13 @@ export class LoginComponent {
   }
 
   ngOnInit(): void {
-    this.iniciarParticles();
+    // particles.js agora carrega sob demanda (cacheado — se o restaurante
+    // já visitou o dashboard antes, que usa o mesmo script, não baixa de
+    // novo), em vez do <script> global que ficava em toda página do app.
+    this.scriptLoader
+      .carregar(PARTICLES_SRC)
+      .then(() => this.iniciarParticles())
+      .catch((err) => console.error('Erro ao carregar particles.js:', err));
   }
 
   private fb = inject(FormBuilder);
@@ -104,6 +116,3 @@ export class LoginComponent {
     });
   }
 }
-
-
- 

@@ -24,15 +24,17 @@ export class AdminComponent implements OnInit {
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
-    this.http.get<Restaurante[]>(`${this.apiUrl}/admin/restaurantes`).subscribe({
-      next: (data) => {
-        this.restaurantes = data;
-        this.carregando = false;
-      },
-      error: () => {
-        this.carregando = false;
-      },
-    });
+    this.http
+      .get<Restaurante[]>(`${this.apiUrl}/admin/restaurantes`)
+      .subscribe({
+        next: (data) => {
+          this.restaurantes = data;
+          this.carregando = false;
+        },
+        error: () => {
+          this.carregando = false;
+        },
+      });
   }
 
   diasRestantes(expira_em?: string): number | null {
@@ -41,7 +43,9 @@ export class AdminComponent implements OnInit {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
-  statusAssinatura(expira_em?: string): 'ativo' | 'expirando' | 'expirado' | 'ilimitado' {
+  statusAssinatura(
+    expira_em?: string,
+  ): 'ativo' | 'expirando' | 'expirado' | 'ilimitado' {
     if (!expira_em) return 'ilimitado';
     const dias = this.diasRestantes(expira_em)!;
     if (dias <= 0) return 'expirado';

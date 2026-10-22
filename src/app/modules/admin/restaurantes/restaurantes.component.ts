@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import Swal from 'sweetalert2';
 
 interface Restaurante {
   _id: string;
@@ -11,6 +12,8 @@ interface Restaurante {
   tipo_cozinha?: string;
   expira_em?: string;
   criado_em: string;
+  planoTipo?: 'basico' | 'pro';
+  assinaturaStatus?: 'ativo' | 'cancelada';
 }
 
 @Component({
@@ -36,15 +39,6 @@ export class RestaurantesComponent implements OnInit {
   }
 
   carregar(tentativa = 0): void {
-    const token =
-      localStorage.getItem('accessToken') ||
-      sessionStorage.getItem('accessToken');
-    console.log(
-      '[Restaurantes] Token:',
-      token ? 'existe' : 'ausente',
-      '| Tentativa:',
-      tentativa,
-    );
     this.carregando = true;
     this.http
       .get<Restaurante[]>(`${this.apiUrl}/admin/restaurantes`)
@@ -108,8 +102,8 @@ export class RestaurantesComponent implements OnInit {
     }
   }
 
-  renovar(id: string): void {
-    (window as any).Swal.fire({
+  async renovar(id: string): Promise<void> {
+    Swal.fire({
       title: 'Renovar assinatura?',
       text: 'Adiciona 30 dias ao plano atual.',
       icon: 'question',
@@ -123,7 +117,7 @@ export class RestaurantesComponent implements OnInit {
       if (result.isConfirmed) {
         this.http.post(`${this.apiUrl}/admin/renovar/${id}`, {}).subscribe({
           next: () => {
-            (window as any).Swal.fire({
+            Swal.fire({
               title: 'Renovado!',
               icon: 'success',
               background: '#16161f',
@@ -136,8 +130,8 @@ export class RestaurantesComponent implements OnInit {
     });
   }
 
-  ilimitado(id: string): void {
-    (window as any).Swal.fire({
+  async ilimitado(id: string): Promise<void> {
+    Swal.fire({
       title: 'Tornar ilimitado?',
       text: 'O restaurante terá acesso sem prazo de expiração.',
       icon: 'question',
@@ -151,7 +145,7 @@ export class RestaurantesComponent implements OnInit {
       if (result.isConfirmed) {
         this.http.post(`${this.apiUrl}/admin/ilimitado/${id}`, {}).subscribe({
           next: () => {
-            (window as any).Swal.fire({
+            Swal.fire({
               title: 'Plano ilimitado!',
               icon: 'success',
               background: '#16161f',
@@ -164,8 +158,8 @@ export class RestaurantesComponent implements OnInit {
     });
   }
 
-  bloquear(id: string): void {
-    (window as any).Swal.fire({
+  async bloquear(id: string): Promise<void> {
+    Swal.fire({
       title: 'Cancelar plano?',
       text: 'O restaurante perderá acesso imediatamente.',
       icon: 'warning',
@@ -179,7 +173,7 @@ export class RestaurantesComponent implements OnInit {
       if (result.isConfirmed) {
         this.http.post(`${this.apiUrl}/admin/bloquear/${id}`, {}).subscribe({
           next: () => {
-            (window as any).Swal.fire({
+            Swal.fire({
               title: 'Plano cancelado!',
               icon: 'success',
               background: '#16161f',
@@ -192,8 +186,8 @@ export class RestaurantesComponent implements OnInit {
     });
   }
 
-  reembolso(id: string, nome: string): void {
-    (window as any).Swal.fire({
+  async reembolso(id: string, nome: string): Promise<void> {
+    Swal.fire({
       title: `Reembolso - ${nome}`,
       html: `
       <input id="swal-valor" class="swal2-input" placeholder="Valor (R$)" type="number" />
@@ -214,9 +208,7 @@ export class RestaurantesComponent implements OnInit {
           document.getElementById('swal-motivo') as HTMLInputElement
         ).value;
         if (!valor || !motivo) {
-          (window as any).Swal.showValidationMessage(
-            'Preencha todos os campos',
-          );
+          Swal.showValidationMessage('Preencha todos os campos');
           return false;
         }
         return { valor, motivo };
@@ -224,7 +216,7 @@ export class RestaurantesComponent implements OnInit {
     }).then((result: any) => {
       if (result.isConfirmed) {
         // mock — futuramente integra com API de pagamento
-        (window as any).Swal.fire({
+        Swal.fire({
           title: 'Reembolso registrado!',
           text: `R$ ${result.value.valor} - ${result.value.motivo}`,
           icon: 'success',
@@ -256,5 +248,11 @@ export class RestaurantesComponent implements OnInit {
     if (dias <= 0) return 'Expirado';
     if (dias <= 7) return `${dias}d`;
     return 'Ativo';
+  }
+
+  nomePlano(planoTipo?: 'basico' | 'pro'): string {
+    if (planoTipo === 'pro') return 'Pro';
+    if (planoTipo === 'basico') return 'Básico';
+    return '—';
   }
 }

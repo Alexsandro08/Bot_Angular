@@ -72,7 +72,8 @@
         },
         "serve": {
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "allowedHosts": [".trycloudflare.com"]
           },
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {

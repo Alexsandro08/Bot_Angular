@@ -3,7 +3,6 @@ import {
   OnInit,
   OnDestroy,
   ChangeDetectorRef,
-  ElementRef,
   ViewChild,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -17,6 +16,8 @@ import { AuthService } from '../../services/auth.service';
 import { AudioService } from '../../services/audio.service';
 import { SuporteService } from '../../services/suporte.service';
 import { TourService } from '../../services/tour.service';
+import { ScriptLoaderService } from '../../services/script-loader.service';
+import { HeaderComponent } from '../dashboard/components/header/header.component';
 
 // ============================================================
 // CONSTANTES
@@ -24,6 +25,9 @@ import { TourService } from '../../services/tour.service';
 const INTERVALO_CHECAGEM_MS = 5 * 60 * 1000;
 const DELAY_DESLOGAR_MS = 4_000;
 const MINUTOS_AVISO_EXPIRACAO = 10;
+const DIAS_URGENTE_TRIAL = 3;
+const PARTICLES_SRC =
+  'https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js';
 
 declare var particlesJS: any;
 
@@ -34,6 +38,8 @@ declare var particlesJS: any;
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  @ViewChild(HeaderComponent) header!: HeaderComponent;
+
   // ============================================================
   // ESTADO
   // ============================================================
@@ -41,9 +47,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   mostrarOnboarding = false;
   mostrarSaindo = false;
 
-  @ViewChild('vantaRef', { static: true }) vantaRef!: ElementRef;
-
-  private vantaEffect: any;
   private saindo = false;
   private jaAvisouExpiracao = false;
   private subs: Subscription[] = [];
@@ -62,6 +65,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private audioService: AudioService,
     private suporteService: SuporteService,
     private tourService: TourService,
+    private scriptLoader: ScriptLoaderService,
   ) {}
 
   // ============================================================
@@ -78,7 +82,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.verificarExpiracao();
     this.iniciarChecagemSessao();
 
-    // no ngOnInit, após o código atual:
+    // particles.js só é carregado quando o dashboard do restaurante é
+    // acessado — antes ficava num <script> global no index.html, baixado
+    // em toda página do app (landing, admin, etc.) mesmo sem uso ali.
+    this.scriptLoader
+      .carregar(PARTICLES_SRC)
+      .then(() => this.iniciarParticles())
+      .catch((err) => console.error('Erro ao carregar particles.js:', err));
+
+    document.addEventListener('click', () => this.audioService.inicializar(), {
+      once: true,
+    });
+
+    this.lojaService.salvarRelatorio$.subscribe(() => {
+      const payload = this.relatoriosService.montarPayload(
+        this.pedidosService.getHistorico(),
+      );
+      if (payload.total_pedidos > 0) {
+        this.relatoriosService.salvar(payload).subscribe();
+      }
+    });
+  }
+
+  private iniciarParticles(): void {
     particlesJS('particles-js', {
       particles: {
         number: { value: 60, density: { enable: true, value_area: 800 } },
@@ -113,19 +139,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       retina_detect: true,
     });
-
-    document.addEventListener('click', () => this.audioService.inicializar(), {
-      once: true,
-    });
-
-    this.lojaService.salvarRelatorio$.subscribe(() => {
-      const payload = this.relatoriosService.montarPayload(
-        this.pedidosService.getHistorico(),
-      );
-      if (payload.total_pedidos > 0) {
-        this.relatoriosService.salvar(payload).subscribe();
-      }
-    });
   }
 
   private intervalSessao: any;
@@ -133,14 +146,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.forEach((s) => s.unsubscribe());
-    if (this.vantaEffect) this.vantaEffect.destroy();
     clearInterval(this.intervalSessao);
     clearInterval(this.intervalExpiracao);
   }
-
-  // ============================================================
-  // TOUR GUIADO
-  // ============================================================
 
   // ============================================================
   // NAVEGAÇÃO
@@ -163,10 +171,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       const id = me?.id || me?._id;
       if (id) {
         this.socketService.identificar(id);
+        this.avisarTrial(me);
         this.lojaService.inicializarComDados(me).then(() => {
           this.mostrarOnboarding = !this.lojaService.horarioDefinido;
           this.carregando = false;
           this.cdr.detectChanges();
+
+          // Só avisa sobre o trial se o restaurante já passou do onboarding
+          // inicial — senão compete com o modal de horário e o tour.
+          if (!this.mostrarOnboarding) {
+            setTimeout(() => this.avisarTrial(me), 2500);
+          }
 
           const primeiroAcesso = !sessionStorage.getItem('dashboard_iniciado');
           this._ultimoEstadoLoja = primeiroAcesso
@@ -456,6 +471,47 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
+  // AVISO DE TRIAL
+  // ============================================================
+  private avisarTrial(me: any): void {
+    if (me?.assinaturaStatus !== 'trial' || !me?.expira_em) return;
+
+    const diasRestantes = Math.ceil(
+      (new Date(me.expira_em).getTime() - Date.now()) / (24 * 60 * 60 * 1000),
+    );
+    if (diasRestantes <= 0) return;
+
+    const urgente = diasRestantes <= DIAS_URGENTE_TRIAL;
+    const texto =
+      diasRestantes === 1
+        ? 'Seu teste grátis termina amanhã!'
+        : `Seu teste grátis termina em ${diasRestantes} dias.`;
+
+    this.notificationsService.adicionar(
+      'alerta',
+      urgente ? '⚠️ Teste grátis acabando' : '🎁 Período de teste',
+      texto,
+    );
+
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: urgente ? 'warning' : 'info',
+      title: urgente ? '⚠️ Seu teste está acabando!' : '🎁 Período de teste',
+      text: texto,
+      showConfirmButton: true,
+      confirmButtonText: 'Ver assinatura',
+      confirmButtonColor: '#f59e0b',
+      timer: urgente ? 0 : 8000,
+      timerProgressBar: !urgente,
+    }).then((result: any) => {
+      if (result.isConfirmed) {
+        this.header.gerenciarAssinatura();
+      }
+    });
+  }
+
+  // ============================================================
   // EXPIRAÇÃO
   // ============================================================
   private verificarExpiracao(): void {
@@ -489,7 +545,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     };
 
     checar();
-    this.intervalExpiracao = setInterval(checar, INTERVALO_CHECAGEM_MS); // ← troca essa linha
+    this.intervalExpiracao = setInterval(checar, INTERVALO_CHECAGEM_MS);
   }
 
   // ============================================================
@@ -502,7 +558,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
     setTimeout(() => {
       sessionStorage.removeItem('logado');
-      sessionStorage.removeItem('dashboard_iniciado'); // ← ADICIONA
+      sessionStorage.removeItem('dashboard_iniciado');
       window.location.href = '/login';
     }, DELAY_DESLOGAR_MS);
   }

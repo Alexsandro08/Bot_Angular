@@ -1,0 +1,110 @@
+:host { display: contents; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  background: var(--cw-superficie);
+  border: 1px solid #F3F4F6;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  position: relative;
+
+  @media (hover: hover) {
+    &:not(.esgotado):hover { box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.14); }
+    &:not(.esgotado):hover .nome { color: var(--cw-cor-marca); }
+  }
+
+  &:focus-visible { outline: 2px solid var(--cw-cor-marca); outline-offset: 2px; }
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.sem-foto {
+  display: grid;
+  place-items: center;
+  background: var(--cw-cor-marca-suave);
+  color: var(--cw-cor-marca);
+  font-size: 44px;
+  font-weight: 800;
+}
+
+.corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.nome {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.desc {
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cw-texto-suave);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rodape {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.preco { font-size: 20px; font-weight: 800; color: var(--cw-cor-marca); }
+
+.mais {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--cw-cor-marca);
+  color: #fff;
+}
+
+// ---------- esgotado ----------
+.esgotado {
+  cursor: not-allowed;
+
+  .foto { filter: grayscale(1); opacity: 0.5; }
+  .nome, .preco { color: var(--cw-texto-suave); }
+}
+
+.selo-esgotado {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cw-escuro);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}

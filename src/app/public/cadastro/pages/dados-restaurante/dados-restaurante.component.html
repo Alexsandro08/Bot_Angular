@@ -1,0 +1,377 @@
+<app-wizard-shell [activeStep]="1">
+  <div class="section-title">
+    <div class="icon-badge">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#1a9d5c"
+        stroke-width="2"
+      >
+        <path d="M3 9l1-5h16l1 5" />
+        <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" />
+        <path d="M9 20v-6h6v6" />
+      </svg>
+    </div>
+    <div>
+      <h1>Vamos configurar seu restaurante</h1>
+      <p class="subtitle">
+        Essas informações aparecem para seus clientes no WhatsApp e no cardápio
+        digital.
+      </p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="field">
+      <label for="nome">Nome do restaurante *</label>
+      <div class="input-icon">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 9l1-5h16l1 5" />
+          <path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9" />
+          <path d="M9 20v-6h6v6" />
+        </svg>
+        <input
+          id="nome"
+          type="text"
+          formControlName="nome"
+          placeholder="Ex: Sabor de Casa"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="telefone">WhatsApp / Telefone *</label>
+      <div class="input-icon">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.3a16 16 0 0 0 5.7 5.7l1.5-1.4a2 2 0 0 1 2.1-.4c1 .4 2 .6 3 .7a2 2 0 0 1 1.7 2z"
+          />
+        </svg>
+        <input
+          id="telefone"
+          type="tel"
+          formControlName="telefone"
+          placeholder="(83) 99999-9999"
+        />
+      </div>
+      <span
+        class="field-error"
+        *ngIf="form.get('telefone')?.touched && form.get('telefone')?.invalid"
+      >
+        Telefone inválido (só números, com DDD)
+      </span>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="cep">CEP *</label>
+        <div class="input-icon input-icon--with-action">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+          <input
+            id="cep"
+            type="text"
+            formControlName="cep"
+            placeholder="58400-000"
+          />
+          <button
+            type="button"
+            class="cep-search-btn"
+            (click)="buscarEndereco()"
+            [disabled]="buscandoCep"
+            aria-label="Buscar endereço pelo CEP"
+          >
+            <svg
+              *ngIf="!buscandoCep"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+            <span class="cep-search-spinner" *ngIf="buscandoCep"></span>
+          </button>
+        </div>
+        <span
+          class="field-error"
+          *ngIf="
+            form.get('cep')?.touched &&
+            form.get('cep')?.errors?.['cepNaoEncontrado']
+          "
+        >
+          CEP não encontrado. Confira o número digitado.
+        </span>
+        <span
+          class="field-error"
+          *ngIf="
+            form.get('cep')?.touched &&
+            form.get('cep')?.errors?.['cepFalhaBusca']
+          "
+        >
+          Não foi possível buscar agora. Preencha manualmente.
+        </span>
+        <span
+          class="field-error"
+          *ngIf="
+            form.get('cep')?.touched && form.get('cep')?.errors?.['cepInvalido']
+          "
+        >
+          CEP precisa ter 8 números.
+        </span>
+      </div>
+      <div class="field">
+        <label for="numero">Número *</label>
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M5 9h14M5 15h14M9 4L7 20M17 4l-2 16" />
+          </svg>
+          <input
+            id="numero"
+            type="text"
+            formControlName="numero"
+            placeholder="Ex: 123"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="rua">Rua *</label>
+      <div class="input-icon">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M4 21V8l8-5 8 5v13" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <input
+          id="rua"
+          type="text"
+          formControlName="rua"
+          placeholder="Ex: Rua das Flores"
+        />
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="bairro">Bairro *</label>
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 21V7l7-4 7 4v14" />
+            <path d="M17 21V11l4 2v8" />
+          </svg>
+          <input
+            id="bairro"
+            type="text"
+            formControlName="bairro"
+            placeholder="Ex: Centro"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="cidade">Cidade *</label>
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 21V7l7-4 7 4v14" />
+            <path d="M17 21V11l4 2v8" />
+          </svg>
+          <input
+            id="cidade"
+            type="text"
+            formControlName="cidade"
+            placeholder="Ex: Campina Grande"
+          />
+        </div>
+      </div>
+      <div class="field field-uf">
+        <label for="uf">UF *</label>
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M4 21V4l14 3-14 4" />
+          </svg>
+          <select id="uf" formControlName="uf">
+            <option value="" disabled selected>UF</option>
+            <option *ngFor="let estado of ufs" [value]="estado.sigla">
+              {{ estado.sigla }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="cnpj">CNPJ <span class="opcional">(opcional)</span></label>
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M6 2h9l5 5v15H6z" />
+            <path d="M9 13h6M9 17h6" />
+          </svg>
+          <input
+            id="cnpj"
+            type="text"
+            formControlName="cnpj"
+            placeholder="Deixe em branco se ainda não tiver"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label for="categoria"
+          >Categoria *</label
+        >
+        <div class="input-icon">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M20.6 12.3L11.7 3.4 4 4l-.6 7.7 8.9 8.9a1.9 1.9 0 0 0 2.7 0l5.6-5.6a1.9 1.9 0 0 0 0-2.7z"
+            />
+            <circle cx="8.5" cy="8.5" r="1.3" />
+          </svg>
+          <input
+            id="categoria"
+            type="text"
+            formControlName="categoria"
+            placeholder="Ex: Pizzaria"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label-with-help">
+        Tom do atendente virtual *
+        <button
+          type="button"
+          class="help-icon"
+          (click)="tooltipTomAberto = !tooltipTomAberto"
+          aria-label="O que é isso?"
+        >
+          ?
+          <span class="tooltip" *ngIf="tooltipTomAberto">
+            Define como a IA vai conversar com seus clientes no WhatsApp, do
+            jeito de escrever até o estilo das respostas automáticas.
+          </span>
+        </button>
+      </label>
+      <div class="tom-pills">
+        <label
+          class="tom-pill"
+          [class.selected]="form.get('tomBot')?.value === 'descontraido'"
+        >
+          <input type="radio" formControlName="tomBot" value="descontraido" />
+          😄 Descontraído
+        </label>
+        <label
+          class="tom-pill"
+          [class.selected]="form.get('tomBot')?.value === 'formal'"
+        >
+          <input type="radio" formControlName="tomBot" value="formal" />
+          🎩 Formal
+        </label>
+        <label
+          class="tom-pill"
+          [class.selected]="form.get('tomBot')?.value === 'tematico'"
+        >
+          <input type="radio" formControlName="tomBot" value="tematico" />
+          🎭 Temático
+        </label>
+      </div>
+    </div>
+
+    <p class="erro-geral" *ngIf="erro">{{ erro }}</p>
+
+    <button
+      type="submit"
+      class="btn btn-primary btn-block"
+      [disabled]="enviando"
+    >
+      {{ enviando ? "Salvando..." : "Continuar" }}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  </form>
+</app-wizard-shell>

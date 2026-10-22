@@ -1,6 +1,4 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import {
   RelatoriosService,
   Relatorio,
@@ -38,6 +36,9 @@ export class RelatoriosComponent implements OnInit {
   nomeRestaurante = '';
   modoGrafico = 'recentes';
   logoUrl: string | null = null;
+
+  /** true enquanto o jsPDF (e dependências pesadas) está sendo baixado sob demanda */
+  exportandoPDF = false;
 
   filtroInicio = '';
   filtroFim = '';
@@ -135,7 +136,7 @@ export class RelatoriosComponent implements OnInit {
       error: () => (this.carregandoComp = false),
     });
   }
-  
+
   trocarParaComprovantes(): void {
     this.abaAtiva = 'comprovantes';
     // só carrega se ainda não tiver dados
@@ -258,83 +259,100 @@ export class RelatoriosComponent implements OnInit {
   // ============================================================
   // EXPORTAR PDF
   // ============================================================
+  // jsPDF + jspdf-autotable (e suas dependências transitivas pesadas:
+  // html2canvas, canvg, DOMPurify — juntas ~390KB raw / ~95KB comprimido)
+  // agora são importadas dinamicamente, só quando o usuário clica em
+  // exportar. Antes vinham no bundle inicial do dashboard inteiro, mesmo
+  // pra quem nunca usa essa função na sessão.
   async exportarPDF(): Promise<void> {
-    const doc = new jsPDF();
-    const dataHoje = new Date().toLocaleDateString('pt-BR');
-    let cursorY = 20;
+    this.exportandoPDF = true;
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
 
-    // LOGO
-    if (this.logoUrl) {
-      try {
-        const base64 = await this.urlParaBase64(this.logoUrl);
-        doc.addImage(base64, 'PNG', 14, cursorY, 20, 20);
-      } catch {
-        console.warn('Logo não carregou, pulando...');
+      const doc = new jsPDF();
+      const dataHoje = new Date().toLocaleDateString('pt-BR');
+      let cursorY = 20;
+
+      // LOGO
+      if (this.logoUrl) {
+        try {
+          const base64 = await this.urlParaBase64(this.logoUrl);
+          doc.addImage(base64, 'PNG', 14, cursorY, 20, 20);
+        } catch {
+          console.warn('Logo não carregou, pulando...');
+        }
       }
+      // cabeçalho
+      const tituloX = this.logoUrl ? 38 : 14;
+      doc.setFontSize(18);
+      doc.setTextColor(0);
+      doc.text(`Relatório de Vendas`, tituloX, cursorY + 6);
+      doc.setFontSize(12);
+      doc.setTextColor(100);
+      doc.text(this.nomeRestaurante, tituloX, cursorY + 14);
+      doc.setFontSize(10);
+      doc.text(`Gerado em: ${dataHoje}`, tituloX, cursorY + 20);
+
+      cursorY += 36;
+
+      // resumo
+      doc.setTextColor(0);
+      doc.setFontSize(12);
+      doc.text(
+        `Faturamento Total: R$ ${this.faturamentoTotal.toFixed(2)}`,
+        14,
+        cursorY,
+      );
+      doc.text(`Total de Pedidos: ${this.totalPedidos}`, 14, cursorY + 8);
+      doc.text(`Total de Dias: ${this.relatorios.length}`, 14, cursorY + 16);
+
+      cursorY += 26;
+
+      // tabela histórico
+      autoTable(doc, {
+        startY: cursorY,
+        head: [['Data', 'Pedidos', 'Faturamento', 'Pix', 'Dinheiro', 'Cartão']],
+        body: this.relatoriosFiltrados.map((r) => [
+          r.data,
+          r.total_pedidos,
+          `R$ ${r.faturamento.toFixed(2)}`,
+          r.pix,
+          r.dinheiro,
+          r.cartao,
+        ]),
+        theme: 'striped',
+        headStyles: { fillColor: COR_HEADER_PDF },
+      });
+
+      // ranking
+      const finalY = (doc as any).lastAutoTable.finalY + 10;
+      doc.setFontSize(13);
+      doc.setTextColor(0);
+      doc.text('Produtos Mais Vendidos', 14, finalY);
+
+      autoTable(doc, {
+        startY: finalY + 6,
+        head: [['Posição', 'Produto', 'Quantidade']],
+        body: this.rankingProdutos.map((p, i) => [
+          `${i + 1}º`,
+          p.nome,
+          `${p.quantidade}x`,
+        ]),
+        theme: 'striped',
+        headStyles: { fillColor: COR_HEADER_PDF },
+      });
+
+      // salva
+      const nomeArquivo = this.nomeRestaurante
+        .toLowerCase()
+        .replace(/\s+/g, '-');
+      doc.save(`relatorio-${nomeArquivo}-${dataHoje.replace(/\//g, '-')}.pdf`);
+    } finally {
+      this.exportandoPDF = false;
     }
-    // cabeçalho
-    const tituloX = this.logoUrl ? 38 : 14;
-    doc.setFontSize(18);
-    doc.setTextColor(0);
-    doc.text(`Relatório de Vendas`, tituloX, cursorY + 6);
-    doc.setFontSize(12);
-    doc.setTextColor(100);
-    doc.text(this.nomeRestaurante, tituloX, cursorY + 14);
-    doc.setFontSize(10);
-    doc.text(`Gerado em: ${dataHoje}`, tituloX, cursorY + 20);
-
-    cursorY += 36;
-
-    // resumo
-    doc.setTextColor(0);
-    doc.setFontSize(12);
-    doc.text(
-      `Faturamento Total: R$ ${this.faturamentoTotal.toFixed(2)}`,
-      14,
-      cursorY,
-    );
-    doc.text(`Total de Pedidos: ${this.totalPedidos}`, 14, cursorY + 8);
-    doc.text(`Total de Dias: ${this.relatorios.length}`, 14, cursorY + 16);
-
-    cursorY += 26;
-
-    // tabela histórico
-    autoTable(doc, {
-      startY: cursorY,
-      head: [['Data', 'Pedidos', 'Faturamento', 'Pix', 'Dinheiro', 'Cartão']],
-      body: this.relatoriosFiltrados.map((r) => [
-        r.data,
-        r.total_pedidos,
-        `R$ ${r.faturamento.toFixed(2)}`,
-        r.pix,
-        r.dinheiro,
-        r.cartao,
-      ]),
-      theme: 'striped',
-      headStyles: { fillColor: COR_HEADER_PDF },
-    });
-
-    // ranking
-    const finalY = (doc as any).lastAutoTable.finalY + 10;
-    doc.setFontSize(13);
-    doc.setTextColor(0);
-    doc.text('Produtos Mais Vendidos', 14, finalY);
-
-    autoTable(doc, {
-      startY: finalY + 6,
-      head: [['Posição', 'Produto', 'Quantidade']],
-      body: this.rankingProdutos.map((p, i) => [
-        `${i + 1}º`,
-        p.nome,
-        `${p.quantidade}x`,
-      ]),
-      theme: 'striped',
-      headStyles: { fillColor: COR_HEADER_PDF },
-    });
-
-    // salva
-    const nomeArquivo = this.nomeRestaurante.toLowerCase().replace(/\s+/g, '-');
-    doc.save(`relatorio-${nomeArquivo}-${dataHoje.replace(/\//g, '-')}.pdf`);
   }
 
   // ============================================================

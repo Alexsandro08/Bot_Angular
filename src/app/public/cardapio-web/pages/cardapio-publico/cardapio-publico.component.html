@@ -1,0 +1,142 @@
+<div class="pagina" *ngIf="carregando" aria-busy="true" aria-label="Carregando cardápio">
+  <app-cw-esqueleto [altura]="192" [raio]="0"></app-cw-esqueleto>
+  <div class="sk-identidade">
+    <app-cw-esqueleto [altura]="28" largura="60%"></app-cw-esqueleto>
+    <app-cw-esqueleto [altura]="14" largura="80%"></app-cw-esqueleto>
+  </div>
+  <div class="sk-grade">
+    <app-cw-esqueleto *ngFor="let n of [1, 2, 3]" [altura]="260" [raio]="24"></app-cw-esqueleto>
+  </div>
+</div>
+
+<ng-container *ngIf="!carregando && r">
+
+  <!-- barra do topo (só desktop) -->
+  <nav class="navbar" aria-label="Navegação principal">
+    <span class="marca"><img src="L" alt="logo"></span>
+    <div class="links">
+      <button type="button" [class.ativo]="false" (click)="irParaTopo()">Início</button>
+      <button type="button" [class.ativo]="aba === 'cardapio'" (click)="verCardapio()">Cardápio</button>
+      <button type="button" [class.ativo]="aba === 'informacoes'" (click)="selecionarAba('informacoes')">Informações</button>
+    </div>
+    <a class="bolsa" routerLink="checkout" aria-label="Ver carrinho">
+      <app-cw-icone nome="sacola" [tamanho]="22"></app-cw-icone>
+      <span class="bolsa-contagem" *ngIf="carrinho.quantidade$ | async as qtd">{{ qtd }}</span>
+    </a>
+  </nav>
+
+  <div class="pagina">
+
+    <header>
+      <div class="capa-wrap">
+        <img class="capa" *ngIf="r.banner && !bannerFalhou" [src]="r.banner" alt="Capa do restaurante" (error)="bannerFalhou = true" />
+        <div class="capa capa-vazia" *ngIf="!r.banner || bannerFalhou"></div>
+
+        <div class="logo">
+          <img *ngIf="r.logo && !logoFalhou" [src]="r.logo" [alt]="'Logo ' + r.nome" (error)="logoFalhou = true" />
+          <span class="logo-inicial" *ngIf="!r.logo || logoFalhou" aria-hidden="true">{{ r.nome.charAt(0) }}</span>
+        </div>
+
+        <button type="button" class="compartilhar" (click)="compartilhar()" aria-label="Compartilhar cardápio">
+          <app-cw-icone nome="compartilhar" [tamanho]="18"></app-cw-icone>
+        </button>
+      </div>
+
+      <div class="identidade">
+        <h1>{{ r.nome }}</h1>
+        <p class="tagline">{{ r.tagline }}</p>
+
+        <div class="infos">
+          <span class="info" *ngIf="r.avaliacao">
+            <app-cw-icone class="estrela" nome="estrela" [tamanho]="16"></app-cw-icone>
+            {{ r.avaliacao.nota }} ({{ r.avaliacao.quantidade }} avaliações)
+          </span>
+          <span class="info" [class.info-fechado]="!r.aberto">
+            <app-cw-icone class="pin" nome="pin" [tamanho]="16"></app-cw-icone>
+            {{ r.horarioTexto }}
+          </span>
+          <span class="info">{{ r.tempoEntrega }}</span>
+          <span class="info">Taxa {{ r.taxaEntregaCentavos | brl }}</span>
+          <span class="info">Mínimo {{ r.pedidoMinimoCentavos | brl }}</span>
+        </div>
+
+        <p class="aviso-fechado" *ngIf="!r.aberto" role="status">
+          O restaurante está fechado agora. Você pode montar o pedido, mas ele só será atendido quando abrir.
+        </p>
+
+        <div class="acoes">
+          <button type="button" class="btn-ver" (click)="verCardapio()">
+            <app-cw-icone nome="talheres" [tamanho]="18"></app-cw-icone> Ver Cardápio
+          </button>
+          <a class="btn-contato" [href]="linkContato" target="_blank" rel="noopener">
+            <app-cw-icone nome="whatsapp" [tamanho]="18"></app-cw-icone> Contato
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="abas" role="tablist" aria-label="Seções">
+      <button type="button" role="tab" [attr.aria-selected]="aba === 'cardapio'"
+              [class.ativa]="aba === 'cardapio'" (click)="selecionarAba('cardapio')">Cardápio</button>
+      <button type="button" role="tab" [attr.aria-selected]="aba === 'informacoes'"
+              [class.ativa]="aba === 'informacoes'" (click)="selecionarAba('informacoes')">Informações</button>
+    </div>
+
+    <ng-container *ngIf="aba === 'cardapio'">
+      <nav class="categorias" aria-label="Categorias do cardápio">
+        <div class="categorias-lista">
+          <button *ngFor="let c of chips; trackBy: trackPorId" type="button" class="chip"
+                  [class.ativo]="c.id === categoriaAtiva"
+                  [attr.aria-current]="c.id === categoriaAtiva ? 'true' : null"
+                  (click)="irParaCategoria(c.id)">
+            {{ c.nome }}
+          </button>
+        </div>
+      </nav>
+
+      <main class="conteudo">
+        <section class="secao" *ngIf="destaques.length" data-cat="destaques">
+          <h2 class="titulo-secao">Nossos Destaques</h2>
+          <div class="grade">
+            <app-produto-card *ngFor="let p of destaques; trackBy: trackPorId"
+                              [produto]="p" (abrir)="abrir($event)"></app-produto-card>
+          </div>
+        </section>
+
+        <section class="secao" *ngFor="let s of secoes; trackBy: trackPorCategoria" [attr.data-cat]="s.categoria.id">
+          <h2 class="titulo-secao">{{ s.categoria.nome }}</h2>
+          <div class="grade">
+            <app-produto-card *ngFor="let p of s.produtos; trackBy: trackPorId"
+                              [produto]="p" (abrir)="abrir($event)"></app-produto-card>
+          </div>
+        </section>
+      </main>
+    </ng-container>
+
+    <section class="conteudo informacoes" *ngIf="aba !== 'cardapio'">
+      <h2 class="titulo-secao">Informações</h2>
+      <dl class="info-lista">
+        <div><dt>Horário</dt><dd>{{ r.horarioTexto }}</dd></div>
+        <div><dt>Tempo de entrega</dt><dd>{{ r.tempoEntrega }}</dd></div>
+        <div><dt>Taxa de entrega</dt><dd>{{ r.taxaEntregaCentavos | brl }}</dd></div>
+        <div><dt>Pedido mínimo</dt><dd>{{ r.pedidoMinimoCentavos | brl }}</dd></div>
+        <div><dt>Pagamento</dt><dd>Pix, cartão e dinheiro</dd></div>
+        <div *ngIf="r.endereco"><dt>Endereço</dt><dd>{{ r.endereco }}</dd></div>
+      </dl>
+      <a class="btn-contato btn-largo" [href]="linkContato" target="_blank" rel="noopener">
+        <app-cw-icone nome="whatsapp" [tamanho]="18"></app-cw-icone> Falar no WhatsApp
+      </a>
+    </section>
+  </div>
+
+  <div class="toast" *ngIf="linkCopiado" role="status">Link copiado</div>
+
+  <app-produto-modal *ngIf="produtoAberto" [produto]="produtoAberto" (fechar)="produtoAberto = null"></app-produto-modal>
+
+  <app-barra-carrinho></app-barra-carrinho>
+</ng-container>
+
+<div class="pagina vazio" *ngIf="!carregando && !r">
+  <h1>Cardápio indisponível</h1>
+  <p>Não encontramos esse cardápio. Confira o link com o restaurante.</p>
+</div>

@@ -47,6 +47,19 @@
   font-weight: 500;
   color: var(--gray-500);
 }
+.plan-price-skeleton {
+  height: 38px; // ~altura do texto de 32px + margem, pra não pular o layout
+  width: 55%;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--gray-200) 25%,
+    var(--gray-100, #f0f0f0) 50%,
+    var(--gray-200) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.2s infinite;
+}
 .plan-consult {
   font-size: 22px;
   font-weight: 800;
@@ -71,6 +84,16 @@
   margin-top: 2px;
 }
 
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @media (min-width: 1440px) {
   .plan-card {
     padding: 38px 34px;
@@ -80,86 +103,72 @@
   .plans-grid {
     grid-template-columns: 1fr;
   }
-}.plans-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(24px, 1.8vw, 40px);
-  align-items: start;
 }
-.plan-card {
-  border: 1px solid var(--gray-200);
+
+// ---------------------------------------------------------------------------
+// Modal de e-mail (abre ao clicar em "Começar grátis" nos planos com checkout)
+// ---------------------------------------------------------------------------
+.email-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.email-modal {
+  background: #fff;
   border-radius: var(--radius);
-  padding: 32px 28px;
+  padding: 28px;
+  width: 100%;
+  max-width: 380px;
   position: relative;
-}
-.plan-card.featured {
-  border: 2px solid var(--green);
-  box-shadow: 0 12px 32px rgba(22, 128, 60, 0.14);
-}
-.plan-badge {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--green);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  padding: 5px 14px;
-  border-radius: 20px;
-}
-.plan-name {
-  font-size: 19px;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-.plan-desc {
-  font-size: 13.5px;
-  color: var(--gray-500);
-  margin-bottom: 20px;
-}
-.plan-price {
-  font-size: 32px;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-.plan-price span {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--gray-500);
-}
-.plan-consult {
-  font-size: 22px;
-  font-weight: 800;
-  margin-bottom: 22px;
-}
-.plan-features {
-  margin: 22px 0 26px;
-}
-.plan-features li {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 13.8px;
-  color: var(--gray-700);
-  margin-bottom: 12px;
-}
-.plan-features svg {
-  width: 16px;
-  height: 16px;
-  color: var(--green);
-  flex-shrink: 0;
-  margin-top: 2px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 800;
+  }
 }
 
-@media (min-width: 1440px) {
-  .plan-card {
-    padding: 38px 34px;
+.email-modal-desc {
+  margin: 0 0 16px;
+  color: var(--gray-500);
+  font-size: 13.5px;
+}
+
+.email-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--gray-500);
+
+  &:hover {
+    color: var(--gray-700);
   }
 }
-@media (max-width: 900px) {
-  .plans-grid {
-    grid-template-columns: 1fr;
-  }
+
+.email-modal .input-email {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.email-modal-erro {
+  color: #d32f2f;
+  font-size: 13px;
+  margin: 0 0 12px;
 }

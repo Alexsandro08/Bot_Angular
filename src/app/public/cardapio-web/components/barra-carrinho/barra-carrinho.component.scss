@@ -1,0 +1,85 @@
+// Só no celular: no desktop o carrinho fica no botão da barra do topo.
+:host { display: block; @media (min-width: 768px) { display: none; } }
+
+.barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: entrar 0.28s ease-out;
+}
+
+.botao {
+  pointer-events: auto;
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  background: var(--cw-escuro);
+  color: #fff;
+  border-radius: 24px;
+  text-decoration: none;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+
+  &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+.esquerda { display: flex; align-items: center; gap: 16px; }
+
+.sacola {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--cw-cor-marca);
+}
+
+.contagem {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--cw-cor-marca);
+  background: #fff;
+  color: var(--cw-cor-marca);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+
+  small { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.6; }
+  strong { font-size: 16px; font-weight: 700; }
+}
+
+.cta {
+  padding: 12px 24px;
+  border-radius: 16px;
+  background: var(--cw-cor-marca);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+@keyframes entrar {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra { animation: none; }
+}

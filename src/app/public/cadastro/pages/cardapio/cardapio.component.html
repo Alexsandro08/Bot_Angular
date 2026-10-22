@@ -1,0 +1,137 @@
+<app-wizard-shell [activeStep]="2">
+  <div class="section-title">
+    <div class="icon-badge">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#1a9d5c"
+        stroke-width="2"
+      >
+        <path d="M4 4h9a3 3 0 013 3v13a2.5 2.5 0 00-2.5-2.5H4z" />
+        <path d="M20 4h-9a3 3 0 00-3 3v13a2.5 2.5 0 012.5-2.5H20z" />
+      </svg>
+    </div>
+    <div>
+      <h1>Adicione fotos do seu cardápio</h1>
+      <p class="subtitle">
+        Isso é opcional — você pode pular e cadastrar depois direto no painel.
+      </p>
+    </div>
+  </div>
+
+  <label class="upload-dropzone" for="fotos-input">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      width="28"
+      height="28"
+    >
+      <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
+      <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+    </svg>
+    <span>Clique para selecionar fotos (JPG, PNG ou WebP, até 5MB cada)</span>
+    <input
+      id="fotos-input"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      (change)="onFilesSelected($event)"
+      hidden
+    />
+  </label>
+
+  <p class="erro-geral" *ngIf="erro">{{ erro }}</p>
+
+  <div class="fotos-grid" *ngIf="wizard.cardapioFotos.length">
+    <div
+      class="foto-card"
+      *ngFor="let foto of wizard.cardapioFotos; let i = index"
+    >
+      <img [src]="foto.previewUrl" alt="Foto do cardápio" />
+      <button
+        type="button"
+        class="foto-remove"
+        (click)="removerFoto(i)"
+        [disabled]="enviando"
+      >
+        ×
+      </button>
+      <div class="foto-progress" *ngIf="foto.uploadStatus === 'enviando'">
+        <div class="foto-progress-bar" [style.width.%]="foto.progresso"></div>
+      </div>
+      <div
+        class="foto-status foto-status--erro"
+        *ngIf="foto.uploadStatus === 'erro'"
+      >
+        Falhou
+      </div>
+    </div>
+  </div>
+
+  <div class="wizard-actions">
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="solicitarPular()"
+      [disabled]="enviando"
+    >
+      Pular por agora
+    </button>
+    <button
+      type="button"
+      class="btn-primary-action"
+      (click)="enviar()"
+      [disabled]="enviando"
+    >
+      {{ enviando ? "Enviando..." : "Continuar" }}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+</app-wizard-shell>
+
+<div class="modal-overlay" *ngIf="mostrarAvisoPular" (click)="cancelarPular()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-icon">
+      <svg
+        xmlns="http://w3.org"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        width="24px"
+        height="24px"
+      >
+        <path d="M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z" />
+      </svg>
+    </div>
+    <h2>Pular envio do cardápio?</h2>
+    <p>
+      Se pular agora, seu restaurante vai usar um
+      <strong>cardápio padrão já moldado</strong>
+      até você enviar suas próprias fotos direto no painel.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="cancelarPular()">
+        Voltar e enviar fotos
+      </button>
+      <button
+        type="button"
+        class="btn-primary-action"
+        (click)="confirmarPular()"
+      >
+        Pular mesmo assim
+      </button>
+    </div>
+  </div>
+</div>

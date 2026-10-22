@@ -140,6 +140,12 @@
       </div>
       <strong>Bot {{ botOnline ? "Online" : "Offline" }}</strong>
       <small>{{ botOnline ? "Recebendo pedidos" : "Desconectado" }}</small>
+      <button
+        class="btn-gerenciar-assinatura"
+        (click)="gerenciarAssinatura(); $event.stopPropagation()"
+      >
+        <i class="bi bi-credit-card"></i> Gerenciar assinatura
+      </button>
     </div>
   </div>
 </div>

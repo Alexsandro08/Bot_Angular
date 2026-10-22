@@ -26,8 +26,10 @@
           <th>Nome</th>
           <th>Login</th>
           <th>WhatsApp</th>
+          <th>Plano</th>
           <th>Assinatura</th>
           <th>Status</th>
+          <th>Cobrança</th>
           <th>Ações</th>
         </tr>
       </thead>
@@ -36,6 +38,7 @@
           <td>{{ r.nome }}</td>
           <td class="muted">{{ r.login }}</td>
           <td class="muted">{{ r.whatsapp || "—" }}</td>
+          <td>{{ nomePlano(r.planoTipo) }}</td>
           <td>
             <span *ngIf="!r.expira_em">Ilimitado</span>
             <span *ngIf="r.expira_em"
@@ -45,6 +48,16 @@
           <td>
             <span class="badge" [ngClass]="getStatus(r.expira_em)">
               {{ getStatusLabel(r.expira_em) }}
+            </span>
+          </td>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="
+                r.assinaturaStatus === 'cancelada' ? 'expirado' : 'ativo'
+              "
+            >
+              {{ r.assinaturaStatus === "cancelada" ? "Cancelada" : "Ativa" }}
             </span>
           </td>
           <td class="acoes">

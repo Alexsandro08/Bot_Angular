@@ -1,0 +1,33 @@
+// ====================================================================
+// Tokens do cardápio web
+// A paleta mora SÓ aqui. Quando for alinhar com as cores do LunexIA,
+// troque estes valores e o resto do módulo acompanha.
+// ====================================================================
+@mixin cw-tokens {
+  --cw-cor-marca: #e26a24;
+  --cw-cor-marca-escura: #963b19;
+  --cw-cor-marca-suave: #fdf1e8;
+
+  --cw-fundo: #f9fafb;
+  --cw-superficie: #ffffff;
+  --cw-escuro: #111827;
+  --cw-texto: #111827;
+  --cw-texto-suave: #6b7280;
+  --cw-linha: #e5e7eb;
+
+  --cw-ok: #2e7d32;
+  --cw-ok-suave: #e6f3e7;
+  --cw-aviso: #7a5200;
+  --cw-aviso-suave: #fff3d6;
+  --cw-erro: #b3261e;
+  --cw-erro-suave: #f9e4e2;
+
+  --cw-fonte:
+    "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --cw-raio-sm: 10px;
+  --cw-raio-md: 14px;
+  --cw-raio-lg: 22px;
+  --cw-largura: 640px;
+  --cw-largura-pagina: 896px;
+}

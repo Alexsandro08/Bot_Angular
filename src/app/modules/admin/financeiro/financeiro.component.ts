@@ -1,4 +1,5 @@
 import { Component, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { ScriptLoaderService } from '../../../services/script-loader.service';
 
 @Component({
   selector: 'app-financeiro',
@@ -24,10 +25,18 @@ export class FinanceiroComponent implements OnInit, AfterViewInit {
   clientesData    = [1, 2, 2, 3, 3, 3, 4];
   planosData      = { ilimitado: 3, mensal: 1, expirado: 1 };
 
+  constructor(private scriptLoader: ScriptLoaderService) {}
+
   ngOnInit(): void {}
 
   ngAfterViewInit(): void {
-    this.renderCharts();
+    // Chart.js só é carregado quando esse componente é acessado — antes
+    // ficava num <script> global no index.html, baixado em toda página
+    // do app (landing, dashboard do restaurante, etc.) mesmo sem uso.
+    this.scriptLoader
+      .carregar('https://cdn.jsdelivr.net/npm/chart.js')
+      .then(() => this.renderCharts())
+      .catch((err) => console.error('Erro ao carregar Chart.js:', err));
   }
 
   renderCharts(): void {

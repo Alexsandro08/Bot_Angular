@@ -16,7 +16,7 @@ export class TourService {
     dashboard: [
       {
         id: 'boas-vindas',
-        title: '👋 Bem-vindo ao SuperTech!',
+        title: '👋 Bem-vindo ao Lunexia!',
         text: 'Vamos fazer um tour rápido pela sua dashboard. Vai levar menos de 1 minuto!',
       },
       {

@@ -1,0 +1,168 @@
+/* TÍTULO DA SEÇÃO (mesmo padrão das outras telas) */
+.section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+.icon-badge {
+  background: var(--green-light);
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+.icon-badge svg {
+  width: 20px;
+  height: 20px;
+}
+h1 {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+}
+.subtitle {
+  margin: 0;
+  color: var(--gray-700);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* RESUMO */
+.resumo-card {
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+}
+.resumo-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 13.5px;
+}
+.resumo-linha:last-child {
+  border-bottom: none;
+}
+.resumo-label {
+  color: var(--gray-600);
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.resumo-valor {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+.resumo-valor--muted {
+  color: var(--gray-500);
+  font-weight: 400;
+}
+
+/* ERRO */
+.erro-geral {
+  margin: 0 0 14px;
+  color: var(--danger);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* BOTÃO */
+.btn-primary-action {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--green);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 7px rgba(21, 148, 71, 0.15);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.btn-primary-action:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: translateY(-1px);
+}
+.btn-primary-action.btn-block {
+  width: 100%;
+}
+.btn-primary-action[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* TELA DE SUCESSO (fora do shell, mais centralizada/limpa) */
+.page--sucesso {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 5% 50%, rgba(26, 157, 92, 0.055), transparent 230px),
+    radial-gradient(circle at 96% 82%, rgba(26, 157, 92, 0.045), transparent 260px),
+    var(--page-bg);
+}
+
+.sucesso-content {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04), 0 16px 48px rgba(0, 0, 0, 0.09);
+  padding: 48px 36px;
+}
+
+.sucesso-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.sucesso-content h1 {
+  margin-bottom: 10px;
+}
+
+.sucesso-content p {
+  color: var(--gray-700);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 26px;
+}
+
+.sucesso-content .btn-primary-action {
+  margin: 0 auto;
+}
+
+@media (max-width: 450px) {
+  .resumo-linha {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .resumo-valor {
+    text-align: left;
+  }
+}

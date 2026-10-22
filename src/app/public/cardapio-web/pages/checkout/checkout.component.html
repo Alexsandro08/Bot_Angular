@@ -1,0 +1,327 @@
+<div class="coluna" *ngIf="carregando" aria-busy="true" aria-label="Carregando">
+  <app-cw-esqueleto [altura]="64" [raio]="0"></app-cw-esqueleto>
+  <div class="sk-bloco"><app-cw-esqueleto [altura]="160"></app-cw-esqueleto></div>
+  <div class="sk-bloco"><app-cw-esqueleto [altura]="160"></app-cw-esqueleto></div>
+</div>
+
+<div class="pagina" *ngIf="!carregando && r">
+
+  <!-- ============ pedido enviado ============ -->
+  <section class="card confirmacao" *ngIf="etapa === 'enviado'" role="status">
+    <span class="selo-check"><app-cw-icone nome="check" [tamanho]="32"></app-cw-icone></span>
+
+    <ng-container *ngIf="enviadoComo === 'pix'">
+      <h2>Falta só o comprovante</h2>
+      <p>
+        Abrimos o WhatsApp com o seu pedido. Anexe o comprovante do Pix e envie.
+        Assim que o restaurante confirmar o pagamento, o pedido entra em preparo.
+      </p>
+    </ng-container>
+
+    <ng-container *ngIf="enviadoComo !== 'pix'">
+      <h2>Pedido enviado</h2>
+      <p>
+        O restaurante recebeu o seu pedido e vai confirmar em instantes.
+        Você paga na {{ momento }}.
+      </p>
+    </ng-container>
+
+    <a class="btn-secundario" [routerLink]="['..']">Voltar ao cardápio</a>
+  </section>
+
+  <!-- ============ carrinho vazio ============ -->
+  <section class="card confirmacao" *ngIf="etapa !== 'enviado' && !itens.length">
+    <h2>Seu carrinho está vazio</h2>
+    <p>Escolha alguns itens no cardápio para fazer o pedido.</p>
+    <a class="btn-secundario" [routerLink]="['..']">Ver cardápio</a>
+  </section>
+
+  <!-- ============ formulário + resumo ============ -->
+  <div class="grade" *ngIf="etapa !== 'enviado' && itens.length > 0">
+
+    <form class="principal" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+
+      <div class="card cabeca">
+        <a class="voltar" [routerLink]="['..']" aria-label="Voltar ao cardápio">
+          <app-cw-icone nome="voltar" [tamanho]="22"></app-cw-icone>
+        </a>
+        <div>
+          <h1>Finalizar pedido</h1>
+          <p class="sub">Preencha os dados abaixo para concluir seu pedido</p>
+        </div>
+      </div>
+
+      <!-- ============ 1. itens ============ -->
+      <section class="card">
+        <h2 class="titulo"><span class="num">1</span> Seu pedido</h2>
+
+        <div class="item" *ngFor="let item of itens; trackBy: trackPorChave">
+          <img class="item-foto" *ngIf="item.produto.foto" [src]="item.produto.foto" alt="" />
+          <span class="item-foto item-foto-vazio" *ngIf="!item.produto.foto" aria-hidden="true">{{ item.produto.nome.charAt(0).toUpperCase() }}</span>
+
+          <div class="item-info">
+            <span class="item-nome">{{ item.produto.nome }}</span>
+            <span class="item-obs" *ngFor="let o of item.opcoes">
+              + {{ o.quantidade > 1 ? o.quantidade + 'x ' : '' }}{{ o.nome }}<ng-container *ngIf="o.precoCentavos"> ({{ o.precoCentavos * o.quantidade | brl }})</ng-container>
+            </span>
+            <span class="item-obs" *ngIf="item.removidos.length">Sem {{ item.removidos.join(', ') }}</span>
+            <span class="item-obs" *ngIf="item.observacao">{{ item.observacao }}</span>
+            <span class="item-preco">{{ item.precoUnitarioCentavos * item.quantidade | brl }}</span>
+          </div>
+
+          <div class="stepper" role="group" [attr.aria-label]="'Quantidade de ' + item.produto.nome">
+            <button type="button" (click)="alterar(item.chave, -1)"
+                    [attr.aria-label]="item.quantidade === 1 ? 'Remover ' + item.produto.nome : 'Diminuir quantidade'">
+              <app-cw-icone [nome]="item.quantidade === 1 ? 'lixeira' : 'menos'" [tamanho]="18"></app-cw-icone>
+            </button>
+            <span aria-live="polite">{{ item.quantidade }}</span>
+            <button type="button" (click)="alterar(item.chave, 1)" aria-label="Aumentar quantidade">
+              <app-cw-icone nome="mais" [tamanho]="18"></app-cw-icone>
+            </button>
+          </div>
+        </div>
+
+        <a class="link-mais" [routerLink]="['..']">
+          <app-cw-icone nome="mais" [tamanho]="18"></app-cw-icone> Adicionar mais itens
+        </a>
+      </section>
+
+      <!-- ============ 2. dados ============ -->
+      <section class="card">
+        <h2 class="titulo"><span class="num">2</span> Seus dados</h2>
+
+        <div class="campos">
+          <div class="campo">
+            <label for="nome">Nome <span class="obrig" aria-hidden="true">*</span></label>
+            <div class="entrada">
+              <app-cw-icone nome="usuario" [tamanho]="20"></app-cw-icone>
+              <input id="nome" type="text" formControlName="nome" autocomplete="name"
+                     placeholder="Ex.: João Silva" [attr.aria-invalid]="invalido('nome')" />
+            </div>
+            <span class="erro" *ngIf="invalido('nome')">Informe seu nome.</span>
+          </div>
+
+          <div class="campo">
+            <label for="telefone">WhatsApp <span class="obrig" aria-hidden="true">*</span></label>
+            <div class="entrada">
+              <app-cw-icone nome="whatsapp" [tamanho]="20"></app-cw-icone>
+              <input id="telefone" type="tel" inputmode="tel" formControlName="telefone"
+                     autocomplete="tel" placeholder="(83) 99999-9999"
+                     [attr.aria-invalid]="invalido('telefone')" />
+            </div>
+            <span class="erro" *ngIf="invalido('telefone')">Informe um número com DDD.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. entrega ============ -->
+      <section class="card">
+        <h2 class="titulo"><span class="num">3</span> Como você quer receber?</h2>
+
+        <div class="segmentos" role="radiogroup" aria-label="Entrega ou retirada">
+          <label class="segmento">
+            <input type="radio" formControlName="tipo" value="entrega" />
+            <app-cw-icone nome="moto" [tamanho]="24"></app-cw-icone>
+            <span class="seg-texto">
+              <strong>Entrega</strong>
+              <small>Em {{ r.tempoEntrega }}</small>
+            </span>
+            <span class="seg-check"><app-cw-icone nome="check" [tamanho]="14"></app-cw-icone></span>
+          </label>
+          <label class="segmento">
+            <input type="radio" formControlName="tipo" value="retirada" />
+            <app-cw-icone nome="loja" [tamanho]="24"></app-cw-icone>
+            <span class="seg-texto">
+              <strong>Retirada no local</strong>
+              <small>No restaurante</small>
+            </span>
+            <span class="seg-check"><app-cw-icone nome="check" [tamanho]="14"></app-cw-icone></span>
+          </label>
+        </div>
+
+        <div class="campos" *ngIf="tipo === 'entrega'">
+          <div class="campo">
+            <label for="rua">Rua <span class="obrig" aria-hidden="true">*</span></label>
+            <div class="entrada">
+              <app-cw-icone nome="rua" [tamanho]="20"></app-cw-icone>
+              <input id="rua" type="text" formControlName="rua" autocomplete="address-line1"
+                     placeholder="Ex.: Av. Presidente Getúlio Vargas" [attr.aria-invalid]="invalido('rua')" />
+            </div>
+            <span class="erro" *ngIf="invalido('rua')">Informe a rua.</span>
+          </div>
+
+          <div class="linha-campos">
+            <div class="campo">
+              <label for="numero">Número <span class="obrig" aria-hidden="true">*</span></label>
+              <div class="entrada">
+                <app-cw-icone nome="casa" [tamanho]="20"></app-cw-icone>
+                <input id="numero" type="text" inputmode="numeric" formControlName="numero"
+                       placeholder="Ex.: 123" [attr.aria-invalid]="invalido('numero')" />
+              </div>
+              <span class="erro" *ngIf="invalido('numero')">Informe o número.</span>
+            </div>
+            <div class="campo">
+              <label for="bairro">Bairro <span class="obrig" aria-hidden="true">*</span></label>
+              <div class="entrada">
+                <app-cw-icone nome="pin" [tamanho]="20"></app-cw-icone>
+                <input id="bairro" type="text" formControlName="bairro"
+                       placeholder="Ex.: Centro" [attr.aria-invalid]="invalido('bairro')" />
+              </div>
+              <span class="erro" *ngIf="invalido('bairro')">Informe o bairro.</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="complemento">Complemento <span class="opcional">(opcional)</span></label>
+            <div class="entrada">
+              <app-cw-icone nome="predio" [tamanho]="20"></app-cw-icone>
+              <input id="complemento" type="text" formControlName="complemento"
+                     placeholder="Apto, bloco, ponto de referência..." />
+            </div>
+          </div>
+        </div>
+
+        <p class="nota" *ngIf="tipo !== 'entrega'">Você retira o pedido no restaurante, sem taxa de entrega.</p>
+      </section>
+
+      <!-- ============ 4. pagamento ============ -->
+      <section class="card">
+        <h2 class="titulo"><span class="num">4</span> Pagamento</h2>
+
+        <div class="opcoes" role="radiogroup" aria-label="Forma de pagamento">
+          <label class="opcao" *ngIf="r.chavePix">
+            <input type="radio" formControlName="pagamento" value="pix" />
+            <span class="opcao-icone"><app-cw-icone nome="pix" [tamanho]="26" style="color: #32bcad" ></app-cw-icone></span>
+            <span class="opcao-texto">
+              <strong>Pix</strong>
+              <small>Pague agora e envie o comprovante</small>
+            </span>
+            <span class="bolinha"></span>
+          </label>
+
+          <label class="opcao">
+            <input type="radio" formControlName="pagamento" value="cartao" />
+            <span class="opcao-icone"><app-cw-icone nome="cartao" [tamanho]="26" style="color: #890ddc;"></app-cw-icone></span>
+            <span class="opcao-texto">
+              <strong>Cartão</strong>
+              <small>Crédito ou débito, na {{ momento }}</small>
+            </span>
+            <span class="bolinha"></span>
+          </label>
+
+          <label class="opcao">
+            <input type="radio" formControlName="pagamento" value="dinheiro" />
+            <span class="opcao-icone"><app-cw-icone nome="dinheiro" [tamanho]="26" style="color: #16803c;"></app-cw-icone></span>
+            <span class="opcao-texto">
+              <strong>Dinheiro</strong>
+              <small>Pague na {{ momento }}</small>
+            </span>
+            <span class="bolinha"></span>
+          </label>
+        </div>
+
+        <div class="pix" *ngIf="pagamento === 'pix'">
+          <span class="pix-rotulo">Chave Pix</span>
+          <strong class="pix-chave">{{ r.chavePix }}</strong>
+          <button type="button" class="btn-secundario" (click)="copiarChave()">
+            <app-cw-icone [nome]="copiado ? 'check' : 'copiar'" [tamanho]="18"></app-cw-icone>
+            {{ copiado ? 'Chave copiada' : 'Copiar chave' }}
+          </button>
+          <span class="erro" *ngIf="falhaAoCopiar">Não foi possível copiar. Selecione a chave e copie manualmente.</span>
+          <p>
+            Pague pelo app do seu banco e toque em “Enviar comprovante” para mandar
+            o comprovante ao restaurante pelo WhatsApp.
+          </p>
+        </div>
+
+        <div class="campo campo-troco" *ngIf="pagamento === 'dinheiro'">
+          <label for="troco">Troco para quanto?</label>
+          <div class="entrada">
+            <app-cw-icone nome="dinheiro" [tamanho]="20"></app-cw-icone>
+            <input id="troco" type="text" inputmode="decimal" formControlName="troco"
+                   placeholder="Deixe em branco se não precisar de troco" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ barra de ação ============ -->
+      <div class="card acao">
+        <p class="aviso" role="alert" *ngIf="abaixoDoMinimo">
+          O pedido mínimo é {{ r.pedidoMinimoCentavos | brl }}. Adicione mais
+          {{ r.pedidoMinimoCentavos - subtotal | brl }} para continuar.
+        </p>
+        <div class="acao-linha">
+          <a class="voltar-link" [routerLink]="['..']">
+            <app-cw-icone nome="voltar" [tamanho]="18"></app-cw-icone> Voltar ao cardápio
+          </a>
+          <div class="acao-total">
+            <small>Total</small>
+            <strong>{{ total | brl }}</strong>
+          </div>
+          <button type="submit" class="btn-principal" [disabled]="enviando || abaixoDoMinimo">
+            <ng-container *ngIf="pagamento === 'pix'">
+              <app-cw-icone nome="whatsapp" [tamanho]="20"></app-cw-icone> Enviar comprovante
+            </ng-container>
+            <ng-container *ngIf="pagamento !== 'pix'">
+              <app-cw-icone nome="cadeado" [tamanho]="18"></app-cw-icone>
+              {{ enviando ? 'Enviando…' : 'Finalizar pedido' }}
+              <app-cw-icone nome="seta" [tamanho]="18"></app-cw-icone>
+            </ng-container>
+          </button>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- ============ resumo (coluna da direita) ============ -->
+    <aside class="card resumo" aria-label="Resumo do pedido">
+      <h2>Resumo do pedido</h2>
+
+      <div class="resumo-item" *ngFor="let item of itens; trackBy: trackPorChave">
+        <img class="resumo-foto" *ngIf="item.produto.foto" [src]="item.produto.foto" alt="" />
+        <div class="resumo-info">
+          <strong>{{ item.produto.nome }}</strong>
+          <small>{{ item.quantidade }}x{{ item.opcoes.length ? ' · ' + nomesOpcoes(item) : '' }}</small>
+        </div>
+        <span class="resumo-preco">{{ item.precoUnitarioCentavos * item.quantidade | brl }}</span>
+      </div>
+
+      <ul class="resumo-meta">
+        <li>
+          <app-cw-icone [nome]="tipo === 'entrega' ? 'moto' : 'loja'" [tamanho]="24"></app-cw-icone>
+          <div>
+            <strong>{{ tipo === 'entrega' ? 'Entrega' : 'Retirada no local' }}</strong>
+            <small>{{ tipo === 'entrega' ? enderecoResumo : (r.endereco || 'No restaurante') }}</small>
+          </div>
+        </li>
+        <li>
+          <app-cw-icone nome="relogio" [tamanho]="24"></app-cw-icone>
+          <div>
+            <strong>Previsão de {{ momento }}</strong>
+            <small>{{ r.tempoEntrega }} (estimativa)</small>
+          </div>
+        </li>
+      </ul>
+
+      <div class="seguro">
+        <app-cw-icone nome="escudo" [tamanho]="22"></app-cw-icone>
+        <div>
+          <strong>Seus dados estão seguros</strong>
+          <small>Utilizamos criptografia para proteger suas informações.</small>
+        </div>
+      </div>
+
+      <div class="resumo-linhas">
+        <div class="resumo-linha"><span>Subtotal</span><span>{{ subtotal | brl }}</span></div>
+        <div class="resumo-linha" *ngIf="tipo === 'entrega'"><span>Taxa de entrega</span><span>{{ taxa | brl }}</span></div>
+        <div class="resumo-linha resumo-total"><span>Total</span><span>{{ total | brl }}</span></div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="coluna vazio" *ngIf="!carregando && !r">
+  <h1>Cardápio indisponível</h1>
+  <p>Não encontramos esse cardápio. Confira o link com o restaurante.</p>
+</div>

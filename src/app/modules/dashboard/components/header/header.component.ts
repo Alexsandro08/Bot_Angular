@@ -16,6 +16,7 @@ import { LojaService } from '../../../../services/loja.service';
 import { AudioService } from '../../../../services/audio.service';
 import { SuporteService } from '../../../../services/suporte.service';
 import { ImageCropperComponent } from '../image-cropper/image-cropper.component';
+import { CheckoutApiService } from '../../../../public/cadastro/services/checkout-api.service';
 import { TourService } from '../../../../services/tour.service';
 
 declare var Swal: any;
@@ -76,9 +77,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private lojaService: LojaService,
     private http: HttpClient,
+    private checkoutApi: CheckoutApiService,
     private audioService: AudioService,
     private suporteService: SuporteService,
-    private tourService: TourService
+    private tourService: TourService,
   ) {}
 
   get somAtivo(): boolean {
@@ -108,6 +110,210 @@ export class HeaderComponent implements OnInit, OnDestroy {
         (a) => (this.alertaFechamento = a),
       ),
     );
+  }
+
+  gerenciarAssinatura(): void {
+  this.mostrarInfo = false;
+
+  this.checkoutApi.obterAssinatura().subscribe({
+    next: (dados) => {
+      const nomePlano = dados.planoTipo === 'pro' ? 'Pro' : 'Básico';
+
+      const proximaData = dados.proximoPagamento
+        ? new Date(dados.proximoPagamento).toLocaleDateString('pt-BR')
+        : '—';
+
+      const valorFormatado = dados.valor
+        ? `R$ ${dados.valor.toFixed(2)}`
+        : '—';
+
+      const status = dados.assinaturaStatus || 'ativo';
+
+      Swal.fire({
+        width: '570px',
+        padding: '0',
+
+        showCloseButton: true,
+        showConfirmButton: true,
+        showDenyButton: true,
+        showCancelButton: true,
+
+        confirmButtonText: `
+          <i class="bi bi-arrow-up-right"></i>
+          Fazer upgrade
+        `,
+
+        denyButtonText: `
+          <i class="bi bi-slash-circle"></i>
+          Cancelar assinatura
+        `,
+
+        cancelButtonText: `
+          <i class="bi bi-x-lg"></i>
+          Fechar
+        `,
+
+        html: `
+          <div class="assinatura-header">
+
+            <div class="assinatura-header-icon">
+              <i class="bi bi-gem"></i>
+            </div>
+
+            <div class="assinatura-header-content">
+              <h2>Gerenciar assinatura</h2>
+
+              <p>
+                Atualize seu plano para continuar aproveitando
+                todos os recursos do sistema.
+              </p>
+            </div>
+
+          </div>
+
+          <div class="assinatura-plano">
+
+            <div class="assinatura-plano-icon">
+              <i class="bi bi-gem"></i>
+            </div>
+
+            <div class="assinatura-plano-info">
+
+              <span class="assinatura-label">
+                Plano atual
+              </span>
+
+              <h3>${nomePlano}</h3>
+
+              <div class="assinatura-detalhes">
+
+                <div class="assinatura-detalhe">
+                  <i class="bi bi-currency-dollar"></i>
+
+                  <span>
+                    Valor:
+                    <strong>${valorFormatado}/mês</strong>
+                  </span>
+                </div>
+
+                <div class="assinatura-detalhe">
+                  <i class="bi bi-calendar3"></i>
+
+                  <span>
+                    Próxima cobrança:
+                    <strong>${proximaData}</strong>
+                  </span>
+                </div>
+
+                <div class="assinatura-detalhe">
+                  <i class="bi bi-lightning-charge-fill"></i>
+
+                  <span>
+                    Status:
+                    <strong class="assinatura-status">
+                      ${status}
+                    </strong>
+                  </span>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        `,
+
+        customClass: {
+          popup: 'assinatura-popup',
+
+          htmlContainer: 'assinatura-html',
+
+          actions: 'assinatura-actions',
+
+          confirmButton: 'assinatura-btn-upgrade',
+
+          denyButton: 'assinatura-btn-cancel',
+
+          cancelButton: 'assinatura-btn-close',
+        },
+
+        buttonsStyling: false,
+
+        background: '#20283b',
+
+        color: '#fff',
+
+        backdrop: `
+          rgba(7, 12, 24, 0.76)
+        `,
+
+        allowOutsideClick: true,
+
+      }).then((r: any) => {
+
+        if (r.isDenied) {
+          this.confirmarCancelamento();
+        }
+
+        if (r.isConfirmed) {
+          Swal.fire({
+            title: 'Em breve!',
+            text: 'Upgrade de plano ainda não disponível.',
+            icon: 'info',
+            confirmButtonColor: '#4f8cff',
+            background: '#252936',
+            color: '#fff',
+          });
+        }
+
+      });
+    },
+
+    error: () => {
+      Swal.fire({
+        title: 'Erro',
+        text: 'Não foi possível carregar sua assinatura.',
+        icon: 'error',
+        confirmButtonColor: '#4f8cff',
+        background: '#252936',
+        color: '#fff',
+      });
+    },
+  });
+}
+
+  private confirmarCancelamento(): void {
+    Swal.fire({
+      title: 'Cancelar assinatura?',
+      text: 'Você continuará com acesso até o fim do período já pago. Após isso, o bot para de funcionar.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sim, cancelar',
+      cancelButtonText: 'Voltar',
+      confirmButtonColor: '#e74c3c',
+      background: '#252936',
+      color: '#fff',
+    }).then((r: any) => {
+      if (r.isConfirmed) {
+        this.checkoutApi.cancelarAssinatura().subscribe({
+          next: (res) => {
+            Swal.fire({
+              title: 'Assinatura cancelada',
+              text: res.msg,
+              icon: 'success',
+              confirmButtonColor: '#4f8cff',
+            });
+          },
+          error: () => {
+            Swal.fire(
+              'Erro',
+              'Não foi possível cancelar agora. Tente novamente.',
+              'error',
+            );
+          },
+        });
+      }
+    });
   }
 
   ngOnDestroy(): void {
