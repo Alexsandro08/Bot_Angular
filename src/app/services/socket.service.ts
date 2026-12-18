@@ -12,7 +12,7 @@ export class SocketService {
   private tentativasAuth = 0;
 
   constructor(private auth: AuthService) {
-    this.socket = io(environment.apiUrl, {
+    this.socket = io(environment.apiUrl || window.location.origin, {
       // TODO produção: trocar pela URL do environment
       autoConnect: false, // só conecta depois do login (precisa do token)
       withCredentials: true,
