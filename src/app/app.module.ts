@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './core/auth.interceptor';
 import { AdminComponent } from './modules/admin/admin.component';
+import { ApiUrlInterceptor } from './interceptors/api-url.interceptor';
 
 @NgModule({
   declarations: [AppComponent, AdminComponent],
@@ -14,7 +15,7 @@ import { AdminComponent } from './modules/admin/admin.component';
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: AuthInterceptor,
+      useClass: ApiUrlInterceptor,
       multi: true,
     },
   ],

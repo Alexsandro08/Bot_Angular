@@ -329,3 +329,383 @@
     max-width: 100%;
   }
 }
+
+/* ====================================================================
+   COLAR NO FIM do produtos.component.scss
+   Estilos da seção "Cardápio Web" (plano Pro) do modal de produto.
+   ==================================================================== */
+
+/* Tabela: miniatura e estrela de destaque (só Pro) */
+.cel-nome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid #363b4a;
+  }
+  .destaque-estrela {
+    color: #f5a623;
+    font-size: 12px;
+  }
+}
+
+/* Modal mais largo e com rolagem interna quando tem a seção Pro */
+.modal-box.larga {
+  max-width: 640px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+
+  .modal-body {
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+}
+
+.modal-body textarea {
+  background: #1e2130;
+  border: 1px solid #363b4a;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  &:focus { border-color: #4f8cff; }
+}
+
+.secao-cw {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid #363b4a;
+
+  .secao-cw-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    i { color: #4f8cff; }
+  }
+  .secao-cw-dica {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #9499a5;
+  }
+}
+
+.tag-pro {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(79, 140, 255, 0.18);
+  color: #4f8cff;
+}
+
+.dica-cw {
+  font-size: 11.5px;
+  color: #9499a5;
+  margin-top: -4px;
+}
+
+/* Fotos */
+.fotos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.foto-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #363b4a;
+  background: #1e2130;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .foto-capa {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #4f8cff;
+    color: #fff;
+  }
+
+  .foto-acoes {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    display: flex;
+    gap: 4px;
+
+    button {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      &:hover { background: rgba(0, 0, 0, 0.9); }
+    }
+  }
+}
+
+.foto-add {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 1px dashed #4a5066;
+  color: #9499a5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+
+  i { font-size: 20px; }
+  &:hover { border-color: #4f8cff; color: #fff; }
+  &.enviando { opacity: 0.6; cursor: progress; }
+}
+
+/* Ingredientes */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: #1e2130;
+  border: 1px solid #363b4a;
+  font-size: 12px;
+
+  button {
+    border: 0;
+    background: transparent;
+    color: #9499a5;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    &:hover { color: #ff4757; }
+  }
+}
+.linha-add {
+  display: flex;
+  gap: 8px;
+  input { flex: 1; min-width: 0; }
+}
+
+/* Botões pequenos da seção */
+.btn-mini {
+  align-self: flex-start;
+  background: #1e2130;
+  border: 1px solid #363b4a;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) { border-color: #4f8cff; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+/* Grupos de opções */
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #363b4a;
+  background: #20243a;
+}
+.grupo-topo {
+  display: flex;
+  gap: 8px;
+  input { flex: 1; min-width: 0; }
+}
+.grupo-regras {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    span { font-size: 11px; color: #9499a5; }
+    input { width: 72px; text-align: center; }
+  }
+  small { color: #9499a5; font-size: 11.5px; padding-bottom: 10px; }
+}
+.opcao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 34px;
+  gap: 8px;
+  align-items: center;
+
+  input { min-width: 0; }
+}
+.opcao button,
+.btn-icone-del {
+  background: #1e2130;
+  border: 1px solid #363b4a;
+  color: #9499a5;
+  border-radius: 8px;
+  height: 38px;
+  min-width: 34px;
+  cursor: pointer;
+  &:hover:not(:disabled) { color: #ff4757; border-color: #ff4757; }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
+}
+.grupo-botoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Destaque e posição */
+.linha-2 {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+.modal-body label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #fff;
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    accent-color: #4f8cff;
+  }
+}
+.posicao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  input { width: 90px; text-align: center; }
+}
+
+/* Importar produtos do cardápio */
+.acoes-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-importar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #4f8cff;
+  background: transparent;
+  color: #4f8cff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: rgba(79, 140, 255, 0.12);
+  }
+}
+
+.vazio-importar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px dashed #363b4a;
+  border-radius: 12px;
+  background: #252936;
+  color: #9499a5;
+
+  > i {
+    font-size: 26px;
+    color: #4f8cff;
+  }
+  > div {
+    flex: 1;
+  }
+  strong {
+    color: #fff;
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  .acoes-header {
+    width: 100%;
+
+    .btn-importar,
+    .btn-confirm {
+      flex: 1;
+    }
+  }
+
+  .vazio-importar {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .btn-importar {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .opcao { grid-template-columns: minmax(0, 1fr) 80px 34px; }
+  .linha-2 { flex-direction: column; align-items: flex-start; }
+}

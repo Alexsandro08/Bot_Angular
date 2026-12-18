@@ -90,3 +90,36 @@ export interface ItemCarrinho {
 
 export type FormaPagamento = 'pix' | 'cartao' | 'dinheiro';
 export type TipoEntrega = 'entrega' | 'retirada';
+
+// ==== pedido (POST /api/public/cardapio/:slug/pedidos) ====
+
+export interface PedidoRequest {
+  cliente: { nome: string; whatsapp: string };
+  entrega: {
+    tipo: TipoEntrega;
+    rua?: string;
+    numero?: string;
+    bairro?: string;
+    complemento?: string;
+  };
+  /** trocoPara em reais, só para dinheiro */
+  pagamento: { forma: FormaPagamento; trocoPara?: number };
+  itens: {
+    produtoId: string;
+    quantidade: number;
+    observacao?: string;
+    removidos?: string[];
+    opcoes?: { grupoId: string; opcaoId: string; quantidade: number }[];
+  }[];
+}
+
+/** Valores calculados pelo SERVIDOR: são esses que valem, não os da tela. */
+export interface PedidoResposta {
+  numPedido: number;
+  pagamento: string;
+  tipo: TipoEntrega;
+  subtotalCentavos: number;
+  taxaEntregaCentavos: number;
+  totalCentavos: number;
+  trocoParaCentavos?: number;
+}

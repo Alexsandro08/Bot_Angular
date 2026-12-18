@@ -19,6 +19,8 @@ import { RelatoriosComponent } from './components/relatorios/relatorios.componen
 import { SuporteComponent } from './components/suporte/suporte.component';
 import { ImageCropperComponent } from './components/image-cropper/image-cropper.component';
 import { AvaliacoesComponent } from './components/avaliacoes/avaliacoes.component';
+import { CardapioWebConfigComponent } from '../../public/cardapio-web/cardapio-web-config/cardapio-web-config.component';
+import { ProdutoEditorComponent } from './components/produto-editor/produto-editor.component';
 
 const routes: Routes = [{ path: '', component: DashboardComponent }];
 
@@ -38,7 +40,9 @@ const routes: Routes = [{ path: '', component: DashboardComponent }];
     RelatoriosComponent,
     SuporteComponent,
     ImageCropperComponent,
-    AvaliacoesComponent
+    AvaliacoesComponent,
+    CardapioWebConfigComponent,
+    ProdutoEditorComponent,
   ],
   imports: [
     CommonModule,

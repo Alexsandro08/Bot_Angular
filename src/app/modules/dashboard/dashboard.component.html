@@ -29,6 +29,10 @@
         <app-produtos></app-produtos>
       </div>
 
+      <div *ngSwitchCase="'cardapio-web'" class="page-view">
+        <app-cardapio-web-config (irPara)="trocarPagina($event)"></app-cardapio-web-config>
+      </div>
+
       <div *ngSwitchCase="'relatorios'" class="page-view">
         <app-relatorios></app-relatorios>
       </div>

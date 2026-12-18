@@ -1,0 +1,221 @@
+<div class="modal-overlay" (click)="!temCardapioWeb && fechar.emit()">
+  <div
+    class="modal-box"
+    [class.larga]="temCardapioWeb"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h3>{{ editando ? "Editar Produto" : "Novo Produto" }}</h3>
+      <button class="btn-fechar" (click)="fechar.emit()" title="Fechar (Esc)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <label>Nome</label>
+      <input [(ngModel)]="form.nome" placeholder="Nome do produto" />
+
+      <label>Preço</label>
+      <input [(ngModel)]="form.preco" placeholder="Ex: 12.90" />
+
+      <label>Estoque</label>
+      <div class="input-number">
+        <button type="button" (click)="form.quantidade = +form.quantidade! - 1">−</button>
+        <input [(ngModel)]="form.quantidade" type="number" min="0" />
+        <button type="button" (click)="form.quantidade = +form.quantidade! + 1">+</button>
+      </div>
+
+      <label>Status</label>
+      <select [(ngModel)]="form.status">
+        <option value="Disponível">Disponível</option>
+        <option value="Esgotado">Esgotado</option>
+      </select>
+
+      <label>Categoria</label>
+      <select [(ngModel)]="form.categoria">
+        <option value="">Sem categoria</option>
+        <option *ngFor="let c of categorias" [value]="c">{{ c }}</option>
+      </select>
+
+      <label>Tempo de Preparo (min)</label>
+      <input [(ngModel)]="form.tempoPreparo" placeholder="Ex: 15" />
+
+      <!-- ============ CARDÁPIO WEB (só plano Pro) ============ -->
+      <ng-container *ngIf="temCardapioWeb">
+        <div class="secao-cw">
+          <div class="secao-cw-titulo">
+            <i class="bi bi-shop"></i> Cardápio Web <span class="tag-pro">Pro</span>
+          </div>
+          <p class="secao-cw-dica">
+            O que você preencher aqui aparece para o cliente no link do seu cardápio.
+          </p>
+        </div>
+
+        <label>Descrição</label>
+        <textarea
+          [(ngModel)]="form.descricao"
+          rows="4"
+          maxlength="300"
+          placeholder="Ex.: Pão brioche, blend de 160g, queijo e molho da casa"
+        ></textarea>
+        <small class="contador-desc">{{ (form.descricao || "").length }}/300</small>
+
+        <!-- fotos -->
+        <label>Fotos ({{ extras.fotos.length }}/{{ limiteFotos }})</label>
+        <div class="fotos-grid">
+          <div class="foto-item" *ngFor="let url of extras.fotos; let i = index">
+            <img [src]="url" alt="Foto do produto" />
+            <span class="foto-capa" *ngIf="i === 0">Capa</span>
+            <div class="foto-acoes">
+              <button type="button" *ngIf="i !== 0" (click)="tornarCapa(i)" title="Tornar capa">
+                <i class="bi bi-star"></i>
+              </button>
+              <button type="button" (click)="removerFoto(i)" title="Remover foto">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="foto-add"
+            *ngIf="extras.fotos.length < limiteFotos"
+            [class.enviando]="enviandoFoto"
+            (click)="!enviandoFoto && fotoInput.click()"
+          >
+            <i class="bi" [ngClass]="enviandoFoto ? 'bi-hourglass-split' : 'bi-plus-lg'"></i>
+            <span>{{ enviandoFoto ? "Enviando..." : "Adicionar" }}</span>
+            <input
+              #fotoInput
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              style="display: none"
+              (change)="onFotos($event)"
+            />
+          </div>
+        </div>
+        <small class="dica-cw">
+          JPG, PNG ou WebP, até 5 MB cada. A primeira foto é a capa do card.
+        </small>
+
+        <!-- ingredientes -->
+        <label>Ingredientes</label>
+        <small class="dica-cw">
+          O cliente pode pedir para tirar algum (ex.: "sem cebola"), sem custo.
+        </small>
+        <div class="chips" *ngIf="extras.ingredientes.length">
+          <span class="chip" *ngFor="let ing of extras.ingredientes; let i = index">
+            {{ ing }}
+            <button type="button" (click)="removerIngrediente(i)" title="Remover">
+              <i class="bi bi-x"></i>
+            </button>
+          </span>
+        </div>
+        <div class="linha-add">
+          <input
+            [(ngModel)]="novoIngrediente"
+            placeholder="Ex.: Cebola roxa"
+            maxlength="40"
+            (keydown.enter)="adicionarIngrediente()"
+          />
+          <button type="button" class="btn-mini" (click)="adicionarIngrediente()">Adicionar</button>
+        </div>
+
+        <!-- grupos de opções -->
+        <label>Opções e adicionais</label>
+        <small class="dica-cw">
+          Use "escolha obrigatória" para coisas como o ponto da carne, e
+          "adicionais" para extras com preço (bacon, queijo extra).
+        </small>
+
+        <div class="grupo" *ngFor="let g of extras.grupos; let gi = index">
+          <div class="grupo-topo">
+            <input [(ngModel)]="g.titulo" placeholder="Ex.: Ponto da carne" maxlength="60" />
+            <button type="button" class="btn-icone-del" (click)="removerGrupo(gi)" title="Remover grupo">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+
+          <div class="grupo-regras">
+            <div>
+              <span>Mínimo</span>
+              <input type="number" [(ngModel)]="g.minimo" min="0" max="20" />
+            </div>
+            <div>
+              <span>Máximo</span>
+              <input type="number" [(ngModel)]="g.maximo" min="1" max="20" />
+            </div>
+            <small>{{ resumoGrupo(g) }}</small>
+          </div>
+
+          <div class="opcao" *ngFor="let o of g.opcoes; let oi = index">
+            <input [(ngModel)]="o.nome" placeholder="Nome da opção" maxlength="60" />
+            <input
+              type="number"
+              [(ngModel)]="o.preco"
+              min="0"
+              step="0.5"
+              placeholder="R$ 0"
+              title="Preço adicional em reais (0 = sem custo)"
+            />
+            <button
+              type="button"
+              (click)="removerOpcao(g, oi)"
+              [disabled]="g.opcoes.length === 1"
+              title="Remover opção"
+            >
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn-mini"
+            (click)="adicionarOpcao(g)"
+            [disabled]="g.opcoes.length >= limiteOpcoes"
+          >
+            + Opção
+          </button>
+        </div>
+
+        <div class="grupo-botoes">
+          <button
+            type="button"
+            class="btn-mini"
+            (click)="adicionarGrupo('obrigatorio')"
+            [disabled]="extras.grupos.length >= limiteGrupos"
+          >
+            + Escolha obrigatória
+          </button>
+          <button
+            type="button"
+            class="btn-mini"
+            (click)="adicionarGrupo('adicionais')"
+            [disabled]="extras.grupos.length >= limiteGrupos"
+          >
+            + Adicionais
+          </button>
+        </div>
+
+        <!-- destaque e posição -->
+        <div class="linha-2">
+          <label class="check">
+            <input type="checkbox" [(ngModel)]="extras.destaque" />
+            Destacar no cardápio
+          </label>
+          <div class="posicao">
+            <label>Posição</label>
+            <input type="number" [(ngModel)]="extras.ordem" min="0" title="Menor aparece primeiro" />
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancelar" (click)="fechar.emit()">Cancelar</button>
+      <button class="btn-salvar" (click)="salvar()" [disabled]="enviandoFoto || salvando">
+        {{ enviandoFoto ? "Enviando foto..." : salvando ? "Salvando..." : "Salvar" }}
+      </button>
+    </div>
+  </div>
+</div>

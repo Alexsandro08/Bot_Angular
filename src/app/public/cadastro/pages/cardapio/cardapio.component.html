@@ -14,9 +14,14 @@
       </svg>
     </div>
     <div>
-      <h1>Adicione fotos do seu cardápio</h1>
+      <h1>Adicione fotos ou PDF do seu cardápio</h1>
       <p class="subtitle">
-        Isso é opcional — você pode pular e cadastrar depois direto no painel.
+        <ng-container *ngIf="plano === 'pro'; else textoObrigatorio">
+          Opcional — você pode pular e enviar depois pelas configurações do painel.
+        </ng-container>
+        <ng-template #textoObrigatorio>
+          Obrigatório no seu plano — seus clientes recebem esse cardápio no WhatsApp.
+        </ng-template>
       </p>
     </div>
   </div>
@@ -33,11 +38,13 @@
       <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
       <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
     </svg>
-    <span>Clique para selecionar fotos (JPG, PNG ou WebP, até 5MB cada)</span>
+    <span>
+      Clique para selecionar fotos (JPG, PNG ou WebP) ou 1 PDF, até 5MB cada
+    </span>
     <input
       id="fotos-input"
       type="file"
-      accept="image/jpeg,image/png,image/webp"
+      accept="image/jpeg,image/png,image/webp,application/pdf"
       multiple
       (change)="onFilesSelected($event)"
       hidden
@@ -49,9 +56,28 @@
   <div class="fotos-grid" *ngIf="wizard.cardapioFotos.length">
     <div
       class="foto-card"
+      [class.foto-card--pdf]="ehPdf(foto.file)"
       *ngFor="let foto of wizard.cardapioFotos; let i = index"
     >
-      <img [src]="foto.previewUrl" alt="Foto do cardápio" />
+      <img
+        *ngIf="!ehPdf(foto.file)"
+        [src]="foto.previewUrl"
+        alt="Foto do cardápio"
+      />
+      <div class="pdf-tile" *ngIf="ehPdf(foto.file)">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          width="26"
+          height="26"
+        >
+          <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" />
+          <path d="M14 3v5h5" />
+        </svg>
+        <span>PDF</span>
+      </div>
       <button
         type="button"
         class="foto-remove"
@@ -74,6 +100,7 @@
 
   <div class="wizard-actions">
     <button
+      *ngIf="!obrigatorio"
       type="button"
       class="btn-secondary"
       (click)="solicitarPular()"
@@ -106,7 +133,7 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <div class="modal-icon">
       <svg
-        xmlns="http://w3.org"
+        xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="currentColor"
         width="24px"
@@ -123,7 +150,7 @@
     </p>
     <div class="modal-actions">
       <button type="button" class="btn-secondary" (click)="cancelarPular()">
-        Voltar e enviar fotos
+        Voltar e enviar arquivos
       </button>
       <button
         type="button"

@@ -29,6 +29,18 @@
       <i class="bi bi-box-seam"></i> Produtos
     </a>
     <a
+      [class.active]="paginaAtual === 'cardapio-web'"
+      [class.bloqueado]="temCardapioWeb === false"
+      (click)="abrirCardapioWeb(); fecharMenu()"
+      id="tour-cardapio-web"
+    >
+      <i class="bi bi-shop"></i> Cardápio Web
+      <i
+        class="bi bi-lock-fill nav-cadeado"
+        *ngIf="temCardapioWeb === false"
+      ></i>
+    </a>
+    <a
       [class.active]="paginaAtual === 'relatorios'"
       (click)="navegar('relatorios'); fecharMenu()"
     >
@@ -108,6 +120,9 @@
       </button>
       <button (click)="abrirMotivoFechamento(); fecharConfigMenu()">
         <i class="bi bi-exclamation-circle"></i> Aviso de fechamento
+      </button>
+      <button (click)="abrirCardapioArquivo(); fecharConfigMenu()">
+        <i class="bi bi-file-earmark-image"></i> Cardápio por foto/PDF
       </button>
       <button (click)="verTourNovamente(); fecharConfigMenu()">
         <i class="bi bi-map"></i> Ver tour novamente

@@ -55,6 +55,7 @@ export class RelatoriosService {
         const match = item.match(/(\d+)x\s+(.+?)(?:\s+\(R\$|$)/);
         if (match) {
           const nome = match[2]?.trim() ?? '';
+          if (nome.toLowerCase() === 'taxa de entrega') return;
           const qtd = parseInt(match[1] ?? '0');
           mapa[nome] = (mapa[nome] || 0) + qtd;
         }

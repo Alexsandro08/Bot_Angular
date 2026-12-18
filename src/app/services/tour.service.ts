@@ -1,14 +1,24 @@
 import { Injectable } from '@angular/core';
 import Shepherd from 'shepherd.js';
+import { Subscription } from 'rxjs';
+import { filter, take, delay } from 'rxjs/operators';
+import { WhatsappStatusService } from './whatsapp-status.service';
 
 // ============================================================
 // TOUR SERVICE — tour por página
 // ============================================================
 
-type Pagina = 'dashboard' | 'produtos' | 'relatorios' | 'suporte' | 'avaliacoes';
+type Pagina =
+  | 'dashboard'
+  | 'produtos'
+  | 'relatorios'
+  | 'suporte'
+  | 'avaliacoes';
 
 @Injectable({ providedIn: 'root' })
 export class TourService {
+  private pendente?: Subscription;
+  constructor(private whatsappStatus: WhatsappStatusService) {}
   // ============================================================
   // STEPS POR PÁGINA
   // ============================================================
@@ -86,15 +96,15 @@ export class TourService {
         text: 'Ranking dos seus produtos campeões de venda.',
       },
       {
-        id: 'fim-dashboard',
-        title: '✅ Dashboard dominada!',
-        text: 'Explore as outras seções pelo menu. O tour vai aparecer automaticamente em cada uma! 🚀',
-      },
-      {
         id: 'avaliacoes',
         attachTo: { element: '#tour-nav', on: 'right' },
         title: '⭐ Avaliações',
         text: 'Acompanhe as avaliações dos seus clientes após cada atendimento, tanto humano quanto pelo bot.',
+      },
+      {
+        id: 'fim-dashboard',
+        title: '✅ Dashboard dominada!',
+        text: 'Explore as outras seções pelo menu. O tour vai aparecer automaticamente em cada uma! 🚀',
       },
     ],
 
@@ -240,10 +250,20 @@ export class TourService {
   // VERIFICAR SE DEVE DISPARAR
   // ============================================================
   verificarEIniciar(pagina: Pagina): void {
-    const jaFeito = localStorage.getItem(this.chave(pagina));
-    if (!jaFeito) {
-      setTimeout(() => this.iniciar(pagina), 800);
-    }
+    if (localStorage.getItem(this.chave(pagina))) return;
+
+    this.pendente?.unsubscribe();
+    this.pendente = this.whatsappStatus.estado$
+      .pipe(
+        filter((e) => e === 'livre'),
+        take(1),
+        delay(500),
+      )
+      .subscribe(() => this.iniciar(pagina));
+  }
+
+  cancelarPendente(): void {
+    this.pendente?.unsubscribe();
   }
 
   // ============================================================
@@ -308,8 +328,14 @@ export class TourService {
   // RESETAR TODOS (botão "ver tour novamente" geral)
   // ============================================================
   resetarTodos(): void {
-    (['dashboard', 'produtos', 'relatorios', 'suporte', 'avaliacoes'] as Pagina[]).forEach(
-      (p) => localStorage.removeItem(this.chave(p)),
-    );
+    (
+      [
+        'dashboard',
+        'produtos',
+        'relatorios',
+        'suporte',
+        'avaliacoes',
+      ] as Pagina[]
+    ).forEach((p) => localStorage.removeItem(this.chave(p)));
   }
 }

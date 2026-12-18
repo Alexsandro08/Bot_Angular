@@ -1,0 +1,312 @@
+<div class="cw">
+  <!-- carregando -->
+  <div class="cw-estado" *ngIf="carregando">
+    <div class="cw-spinner"></div>
+    <span>Carregando...</span>
+  </div>
+
+  <!-- erro ao carregar -->
+  <div class="cw-estado" *ngIf="!carregando && erroCarregar">
+    <i class="bi bi-wifi-off"></i>
+    <p>Não foi possível carregar o cardápio web.</p>
+    <button class="btn-primario" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <!-- plano não inclui -->
+  <div class="cw-estado" *ngIf="!carregando && bloqueado">
+    <i class="bi bi-lock-fill"></i>
+    <h2>Cardápio Web é do plano Pro</h2>
+    <p>Seus clientes pedem por um link com fotos, observações e carrinho.</p>
+  </div>
+
+  <ng-container *ngIf="!carregando && !bloqueado && !erroCarregar">
+    <!-- ================= TOPO ================= -->
+    <header class="cw-topo">
+      <div class="cw-titulo">
+        <div class="cw-icone"><i class="bi bi-shop"></i></div>
+        <div>
+          <h1>Cardápio Web</h1>
+          <p>Clique num produto, na capa ou na logo para editar.</p>
+        </div>
+      </div>
+
+      <div class="cw-acoes">
+        <div class="seg" role="group" aria-label="Modo">
+          <button [class.ativo]="modo === 'editar'" (click)="definirModo('editar')">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+          <button [class.ativo]="modo === 'preview'" (click)="definirModo('preview')">
+            <i class="bi bi-eye"></i> Preview
+          </button>
+        </div>
+
+        <div class="seg" role="group" aria-label="Dispositivo" *ngIf="modo === 'preview'">
+          <button
+            [class.ativo]="dispositivo === 'desktop'"
+            (click)="dispositivo = 'desktop'"
+            title="Computador"
+          >
+            <i class="bi bi-display"></i>
+          </button>
+          <button
+            [class.ativo]="dispositivo === 'mobile'"
+            (click)="dispositivo = 'mobile'"
+            title="Celular"
+          >
+            <i class="bi bi-phone"></i>
+          </button>
+        </div>
+
+        <button
+          class="btn-sec"
+          (click)="abrirEmNovaAba()"
+          [disabled]="!linkPublico || !original.ativo"
+          [title]="original.ativo ? 'Abrir o cardápio publicado' : 'Ligue Publicar cardápio e salve para abrir o link'"
+        >
+          <i class="bi bi-box-arrow-up-right"></i>
+        </button>
+
+        <button
+          class="btn-sec btn-toggle"
+          [class.ativo]="painelAberto"
+          (click)="alternarPainel()"
+          [title]="painelAberto ? 'Esconder o painel de configurações' : 'Mostrar o painel de configurações'"
+          [attr.aria-pressed]="painelAberto"
+          aria-label="Painel de configurações"
+        >
+          <i class="bi bi-layout-sidebar-reverse"></i>
+        </button>
+
+        <button class="btn-primario" (click)="salvar()" [disabled]="!alterado || salvando">
+          <i class="bi bi-check2-circle"></i>
+          {{ salvando ? "Salvando..." : "Salvar alterações" }}
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= CORPO ================= -->
+    <div class="cw-corpo" [class.painel-fechado]="!painelAberto">
+      <!-- o cardápio de verdade -->
+      <section class="cw-palco" [class.palco-mobile]="modo === 'preview' && dispositivo === 'mobile'">
+        <div class="cw-moldura" [class.mobile]="modo === 'preview' && dispositivo === 'mobile'">
+          <iframe
+            #frame
+            *ngIf="iframeSrc"
+            [src]="iframeSrc"
+            (load)="aoCarregarIframe()"
+            title="Seu cardápio"
+          ></iframe>
+          <div class="cw-frame-carregando" *ngIf="iframeCarregando">
+            <div class="cw-spinner"></div>
+            <span>Abrindo o cardápio...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- painel de configurações (recolhível) -->
+      <aside class="cw-painel" [attr.aria-hidden]="!painelAberto">
+        <div class="painel-topo">
+          <h2><i class="bi bi-gear"></i> Configurações</h2>
+          <button class="btn-icone" (click)="alternarPainel()" title="Esconder o painel">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="painel-scroll">
+          <!-- publicação -->
+          <section class="card">
+            <div class="card-linha">
+              <div>
+                <h3>Publicar cardápio</h3>
+                <p class="dica">Ligado, o link fica aberto para qualquer cliente.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" [(ngModel)]="config.ativo" />
+                <span class="trilho"></span>
+              </label>
+            </div>
+            <p class="erro" *ngIf="erros['slug'] && !config.slug">{{ erros["slug"] }}</p>
+          </section>
+
+          <!-- endereço -->
+          <section class="card">
+            <h3>Endereço do cardápio</h3>
+            <div class="slug-box" [class.invalido]="erros['slug']">
+              <span class="prefixo">{{ prefixoLink }}</span>
+              <input
+                type="text"
+                [ngModel]="config.slug"
+                (ngModelChange)="onSlug($event)"
+                placeholder="meu-restaurante"
+                maxlength="50"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <p class="erro" *ngIf="erros['slug']">{{ erros["slug"] }}</p>
+            <p class="dica" *ngIf="!erros['slug']">
+              Letras minúsculas, números e hífens. Se trocar, o link antigo deixa de funcionar.
+            </p>
+            <div class="link-linha" *ngIf="linkPublico">
+              <input type="text" [value]="linkPublico" readonly />
+              <button class="btn-sec" (click)="copiarLink()">
+                <i class="bi bi-copy"></i> Copiar
+              </button>
+            </div>
+          </section>
+
+          <!-- produtos -->
+          <section class="card">
+            <h3>Produtos</h3>
+            <p class="dica">
+              {{ totalProdutos }} produto(s), {{ produtosComFoto }} com foto. Clique em qualquer
+              produto no cardápio para editar.
+            </p>
+            <div class="botoes-linha">
+              <button class="btn-primario" (click)="novoProduto()">
+                <i class="bi bi-plus-lg"></i> Novo produto
+              </button>
+              <button class="btn-sec" (click)="irPara.emit('produtos')">
+                <i class="bi bi-box-seam"></i> Lista completa
+              </button>
+            </div>
+          </section>
+
+          <!-- aparência -->
+          <section class="card">
+            <h3>Aparência</h3>
+
+            <div class="banner-up" [class.enviando]="enviando === 'banner'">
+              <div
+                class="banner-img"
+                [style.background-image]="config.bannerUrl ? 'url(' + config.bannerUrl + ')' : null"
+              >
+                <span class="vazio" *ngIf="!config.bannerUrl"><i class="bi bi-image"></i> Sem capa</span>
+              </div>
+              <label class="btn-sec btn-up">
+                <i class="bi bi-upload"></i>
+                {{ enviando === "banner" ? "Enviando..." : "Trocar capa" }}
+                <input
+                  #inputBanner
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  (change)="escolherArquivo($event, 'banner')"
+                  [disabled]="enviando !== null"
+                />
+              </label>
+            </div>
+
+            <div class="logo-up">
+              <div class="logo-img" [class.enviando]="enviando === 'logo'">
+                <img *ngIf="config.logoUrl" [src]="config.logoUrl" alt="logo" />
+                <i class="bi bi-shop" *ngIf="!config.logoUrl"></i>
+              </div>
+              <div>
+                <label class="btn-sec btn-up">
+                  <i class="bi bi-upload"></i>
+                  {{ enviando === "logo" ? "Enviando..." : "Trocar logo" }}
+                  <input
+                    #inputLogo
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    (change)="escolherArquivo($event, 'logo')"
+                    [disabled]="enviando !== null"
+                  />
+                </label>
+                <p class="dica">JPG, PNG ou WebP, até 5 MB. É a mesma logo do seu painel.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- informações -->
+          <section class="card">
+            <h3>Informações</h3>
+
+            <label class="campo">
+              <span>Frase de destaque</span>
+              <input
+                type="text"
+                [(ngModel)]="config.tagline"
+                maxlength="140"
+                placeholder="Ex.: O melhor hambúrguer artesanal da cidade"
+              />
+              <small class="contador">{{ config.tagline.length || 0 }}/140</small>
+              <small class="erro" *ngIf="erros['tagline']">{{ erros["tagline"] }}</small>
+            </label>
+
+            <label class="campo">
+              <span>Endereço do restaurante</span>
+              <input type="text" [(ngModel)]="config.endereco" maxlength="200" placeholder="Rua, número, bairro" />
+              <small class="erro" *ngIf="erros['endereco']">{{ erros["endereco"] }}</small>
+            </label>
+
+            <label class="campo">
+              <span>Tempo de entrega</span>
+              <input type="text" [(ngModel)]="config.tempoEntrega" maxlength="30" placeholder="30-45 min" />
+              <small class="erro" *ngIf="erros['tempoEntrega']">{{ erros["tempoEntrega"] }}</small>
+            </label>
+
+            <div class="campos-2">
+              <label class="campo">
+                <span>Taxa de entrega (R$)</span>
+                <input type="number" [(ngModel)]="config.taxaEntrega" min="0" step="0.5" inputmode="decimal" />
+                <small class="erro" *ngIf="erros['taxaEntrega']">{{ erros["taxaEntrega"] }}</small>
+              </label>
+              <label class="campo">
+                <span>Pedido mínimo (R$)</span>
+                <input type="number" [(ngModel)]="config.pedidoMinimo" min="0" step="0.5" inputmode="decimal" />
+                <small class="erro" *ngIf="erros['pedidoMinimo']">{{ erros["pedidoMinimo"] }}</small>
+              </label>
+            </div>
+          </section>
+
+          <!-- pagamento -->
+          <section class="card">
+            <h3>Pagamento</h3>
+            <label class="campo">
+              <span>Chave Pix</span>
+              <input
+                type="text"
+                [ngModel]="config.chavePix"
+                (ngModelChange)="onChavePix($event)"
+                maxlength="77"
+                placeholder="CPF/CNPJ, e-mail, celular (+55...) ou chave aleatória"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <small class="erro" *ngIf="erros['chavePix']">{{ erros["chavePix"] }}</small>
+            </label>
+            <p class="aviso-pix" *ngIf="!config.chavePix">
+              <i class="bi bi-exclamation-triangle"></i>
+              Sem chave Pix, a opção Pix não aparece no checkout. Cartão e dinheiro continuam.
+            </p>
+            <p class="dica" *ngIf="config.chavePix">
+              Essa chave aparece para o cliente na hora de pagar, e é a mesma usada pelo bot
+              no WhatsApp. Se você usa o CPF como chave, ele também fica visível.
+            </p>
+          </section>
+        </div>
+
+        <div class="painel-rodape" [class.visivel]="alterado">
+          <span><i class="bi bi-circle-fill"></i> Alterações não salvas</span>
+          <div>
+            <button class="btn-sec" (click)="descartar()" [disabled]="salvando">Descartar</button>
+            <button class="btn-primario" (click)="salvar()" [disabled]="salvando">
+              {{ salvando ? "Salvando..." : "Salvar" }}
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </ng-container>
+
+  <!-- editor de produto (o mesmo da tela Produtos) -->
+  <app-produto-editor
+    *ngIf="editorAberto"
+    [produto]="produtoEmEdicao"
+    [categoriaInicial]="categoriaInicial"
+    [temCardapioWeb]="true"
+    (salvo)="aoSalvarProduto()"
+    (fechar)="editorAberto = false"
+  ></app-produto-editor>
+</div>

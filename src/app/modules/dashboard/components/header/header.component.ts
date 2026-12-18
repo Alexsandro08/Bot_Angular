@@ -18,6 +18,10 @@ import { SuporteService } from '../../../../services/suporte.service';
 import { ImageCropperComponent } from '../image-cropper/image-cropper.component';
 import { CheckoutApiService } from '../../../../public/cadastro/services/checkout-api.service';
 import { TourService } from '../../../../services/tour.service';
+import {
+  CardapioArquivoService,
+  CardapioArquivo,
+} from '../../../../services/cardapio-arquivo.service';
 
 declare var Swal: any;
 
@@ -69,6 +73,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   menuAberto = false;
   configMenuAberto = false;
   logoUrl: string | null = null;
+  temCardapioWeb: boolean | null = null;
 
   private subs: Subscription[] = [];
 
@@ -80,6 +85,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private checkoutApi: CheckoutApiService,
     private audioService: AudioService,
     private suporteService: SuporteService,
+    private cardapioArquivoApi: CardapioArquivoService,
     private tourService: TourService,
   ) {}
 
@@ -93,6 +99,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.authService.getMe().subscribe((res: any) => {
       if (res?.nome) this.nomeRestaurante = res.nome;
+      this.temCardapioWeb = this.planoPro(res ?? {});
     });
     this.carregarLogo();
 
@@ -113,47 +120,47 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   gerenciarAssinatura(): void {
-  this.mostrarInfo = false;
+    this.mostrarInfo = false;
 
-  this.checkoutApi.obterAssinatura().subscribe({
-    next: (dados) => {
-      const nomePlano = dados.planoTipo === 'pro' ? 'Pro' : 'Básico';
+    this.checkoutApi.obterAssinatura().subscribe({
+      next: (dados) => {
+        const nomePlano = dados.planoTipo === 'pro' ? 'Pro' : 'Básico';
 
-      const proximaData = dados.proximoPagamento
-        ? new Date(dados.proximoPagamento).toLocaleDateString('pt-BR')
-        : '—';
+        const proximaData = dados.proximoPagamento
+          ? new Date(dados.proximoPagamento).toLocaleDateString('pt-BR')
+          : '—';
 
-      const valorFormatado = dados.valor
-        ? `R$ ${dados.valor.toFixed(2)}`
-        : '—';
+        const valorFormatado = dados.valor
+          ? `R$ ${dados.valor.toFixed(2)}`
+          : '—';
 
-      const status = dados.assinaturaStatus || 'ativo';
+        const status = dados.assinaturaStatus || 'ativo';
 
-      Swal.fire({
-        width: '570px',
-        padding: '0',
+        Swal.fire({
+          width: '570px',
+          padding: '0',
 
-        showCloseButton: true,
-        showConfirmButton: true,
-        showDenyButton: true,
-        showCancelButton: true,
+          showCloseButton: true,
+          showConfirmButton: true,
+          showDenyButton: true,
+          showCancelButton: true,
 
-        confirmButtonText: `
+          confirmButtonText: `
           <i class="bi bi-arrow-up-right"></i>
           Fazer upgrade
         `,
 
-        denyButtonText: `
+          denyButtonText: `
           <i class="bi bi-slash-circle"></i>
           Cancelar assinatura
         `,
 
-        cancelButtonText: `
+          cancelButtonText: `
           <i class="bi bi-x-lg"></i>
           Fechar
         `,
 
-        html: `
+          html: `
           <div class="assinatura-header">
 
             <div class="assinatura-header-icon">
@@ -223,64 +230,61 @@ export class HeaderComponent implements OnInit, OnDestroy {
           </div>
         `,
 
-        customClass: {
-          popup: 'assinatura-popup',
+          customClass: {
+            popup: 'assinatura-popup',
 
-          htmlContainer: 'assinatura-html',
+            htmlContainer: 'assinatura-html',
 
-          actions: 'assinatura-actions',
+            actions: 'assinatura-actions',
 
-          confirmButton: 'assinatura-btn-upgrade',
+            confirmButton: 'assinatura-btn-upgrade',
 
-          denyButton: 'assinatura-btn-cancel',
+            denyButton: 'assinatura-btn-cancel',
 
-          cancelButton: 'assinatura-btn-close',
-        },
+            cancelButton: 'assinatura-btn-close',
+          },
 
-        buttonsStyling: false,
+          buttonsStyling: false,
 
-        background: '#20283b',
+          background: '#20283b',
 
-        color: '#fff',
+          color: '#fff',
 
-        backdrop: `
+          backdrop: `
           rgba(7, 12, 24, 0.76)
         `,
 
-        allowOutsideClick: true,
+          allowOutsideClick: true,
+        }).then((r: any) => {
+          if (r.isDenied) {
+            this.confirmarCancelamento();
+          }
 
-      }).then((r: any) => {
+          if (r.isConfirmed) {
+            Swal.fire({
+              title: 'Em breve!',
+              text: 'Upgrade de plano ainda não disponível.',
+              icon: 'info',
+              confirmButtonColor: '#4f8cff',
+              background: '#252936',
+              color: '#fff',
+            });
+          }
+        });
+      },
 
-        if (r.isDenied) {
-          this.confirmarCancelamento();
-        }
-
-        if (r.isConfirmed) {
-          Swal.fire({
-            title: 'Em breve!',
-            text: 'Upgrade de plano ainda não disponível.',
-            icon: 'info',
-            confirmButtonColor: '#4f8cff',
-            background: '#252936',
-            color: '#fff',
-          });
-        }
-
-      });
-    },
-
-    error: () => {
-      Swal.fire({
-        title: 'Erro',
-        text: 'Não foi possível carregar sua assinatura.',
-        icon: 'error',
-        confirmButtonColor: '#4f8cff',
-        background: '#252936',
-        color: '#fff',
-      });
-    },
-  });
-}
+      error: () => {
+        Swal.fire({
+          title: 'Erro',
+          text: 'Não foi possível carregar sua assinatura.',
+          icon: 'error',
+          confirmButtonColor: '#4f8cff',
+          background: '#252936',
+          color: '#fff',
+        });
+      },
+    });
+  }
 
   private confirmarCancelamento(): void {
     Swal.fire({
@@ -323,18 +327,52 @@ export class HeaderComponent implements OnInit, OnDestroy {
   navegar(pagina: string): void {
     this.paginaMudou.emit(pagina);
   }
+  private planoPro(r: {
+    planoTipo?: string;
+    expira_em?: string | Date;
+  }): boolean {
+    return (
+      r.planoTipo === 'pro' &&
+      !!r.expira_em &&
+      new Date(r.expira_em).getTime() > Date.now()
+    );
+  }
+
+  abrirCardapioWeb(): void {
+    if (this.temCardapioWeb === null) return;
+    if (this.temCardapioWeb) {
+      this.navegar('cardapio-web');
+      return;
+    }
+    Swal.fire({
+      ...SWAL_BASE,
+      icon: 'info',
+      title: 'Cardápio Web é do plano Pro',
+      text: 'Seus clientes pedem por um link com fotos, observações e carrinho.',
+      confirmButtonText: 'Ver minha assinatura',
+      cancelButtonText: 'Agora não',
+      confirmButtonColor: '#4f8cff',
+    }).then((r: any) => {
+      if (r.isConfirmed) this.gerenciarAssinatura();
+    });
+  }
+
   toggleMenu(): void {
     this.menuAberto = !this.menuAberto;
   }
+
   fecharMenu(): void {
     this.menuAberto = false;
   }
+
   toggleConfigMenu(): void {
     this.configMenuAberto = !this.configMenuAberto;
   }
+
   fecharConfigMenu(): void {
     this.configMenuAberto = false;
   }
+
   toggleAvatarInfo(): void {
     this.mostrarInfo = !this.mostrarInfo;
   }
@@ -342,6 +380,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.audioService.inicializar();
     this.audioService.toggleSom(!this.audioService.somAtivo);
   }
+
   verTourNovamente(): void {
     this.tourService.resetarTodos();
     this.tourService.iniciar('dashboard');
@@ -460,6 +499,167 @@ export class HeaderComponent implements OnInit, OnDestroy {
               callback(m.valor);
             }, 300);
           });
+        });
+      },
+    });
+  }
+
+  // ===== Cardápio por foto/PDF =====
+
+  abrirCardapioArquivo(erro = ''): void {
+    this.cardapioArquivoApi.obter().subscribe({
+      next: (d) => this.mostrarCardapioArquivo(d, erro),
+      error: () =>
+        Swal.fire({
+          ...SWAL_BASE,
+          showCancelButton: false,
+          icon: 'error',
+          title: 'Erro',
+          text: 'Não foi possível carregar o cardápio.',
+          confirmButtonColor: '#4f8cff',
+        }),
+    });
+  }
+
+  private mostrarCardapioArquivo(d: CardapioArquivo, erro = ''): void {
+    const esc = (t: string) =>
+      t.replace(
+        /[&<>"']/g,
+        (c) =>
+          (
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            }) as Record<string, string>
+          )[c],
+      );
+
+    const itens: { tipo: 'foto' | 'pdf'; url: string }[] = [
+      ...d.fotos.map((url) => ({ tipo: 'foto' as const, url })),
+      ...(d.pdf ? [{ tipo: 'pdf' as const, url: d.pdf }] : []),
+    ];
+
+    const itensHtml = itens
+      .map(
+        (it, i) => `
+        <div style="position:relative; width:78px; height:78px; border-radius:10px; overflow:hidden;
+                    border:1px solid #363b4a; background:#1b1e29; display:flex;
+                    align-items:center; justify-content:center;">
+          ${
+            it.tipo === 'foto'
+              ? `<img src="${esc(it.url)}" alt="" style="width:100%; height:100%; object-fit:cover;">`
+              : `<span style="font-size:13px; font-weight:700; color:#4f8cff;"><i class="bi bi-file-earmark-pdf"></i> PDF</span>`
+          }
+          <button type="button" id="arq-rm-${i}" title="Remover" style="position:absolute; top:4px; right:4px;
+                  width:20px; height:20px; border-radius:50%; border:none; background:rgba(0,0,0,.6);
+                  color:#fff; font-size:13px; line-height:1; cursor:pointer;">×</button>
+        </div>`,
+      )
+      .join('');
+
+    const toggleHtml = d.podeAlternar
+      ? `<label style="display:flex; align-items:center; gap:12px; margin:14px 0; cursor:pointer; text-align:left;">
+           <span style="position:relative; width:46px; height:26px; flex-shrink:0;">
+             <input id="arq-ativo" type="checkbox" role="switch" ${d.ativo ? 'checked' : ''}
+                    style="position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1;">
+             <span id="arq-trilho" style="position:absolute; inset:0; border-radius:999px;
+                   background:${d.ativo ? '#2ed573' : '#363b4a'}; transition:background .2s;"></span>
+             <span id="arq-bolinha" style="position:absolute; top:3px; left:${d.ativo ? '23px' : '3px'};
+                   width:20px; height:20px; border-radius:50%; background:#fff; transition:left .2s;"></span>
+           </span>
+           <span>Enviar foto/PDF quando o cliente pedir o cardápio<br>
+             <small style="color:#8892a4;">Desligado, o bot envia o link do cardápio web (se ele estiver ativo).</small>
+           </span>
+         </label>`
+      : `<p style="margin:14px 0; font-size:12.5px; color:#8892a4; text-align:left;">
+           No seu plano atual o cardápio em foto/PDF é obrigatório e fica sempre ativo.
+         </p>`;
+
+    Swal.fire({
+      ...SWAL_BASE,
+      width: '560px',
+      title: 'Cardápio por foto/PDF',
+      html: `
+        <p style="color:#8892a4; font-size:13px; margin:0 0 14px; text-align:left;">
+          É o que o bot envia quando o cliente escolhe "Ver cardápio".
+        </p>
+        ${
+          itens.length
+            ? `<div style="display:flex; flex-wrap:wrap; gap:10px;">${itensHtml}</div>`
+            : `<p style="font-size:13px; color:#8892a4;">Nenhum arquivo enviado ainda.</p>`
+        }
+        ${toggleHtml}
+        <label for="arq-input" style="display:block; padding:14px; border:1.5px dashed #363b4a;
+               border-radius:10px; cursor:pointer; color:#8892a4; font-size:13px;">
+          <i class="bi bi-upload"></i> Enviar fotos (JPG, PNG, WebP) ou 1 PDF, até 5 MB cada
+        </label>
+        <input id="arq-input" type="file" multiple hidden
+               accept="image/jpeg,image/png,image/webp,application/pdf">
+        ${erro ? `<p style="margin:12px 0 0; color:#ff6b6b; font-size:13px;">${esc(erro)}</p>` : ''}
+      `,
+      showCancelButton: false,
+      showConfirmButton: false,
+      showCloseButton: true,
+      didOpen: () => {
+        const refazer = (novo: CardapioArquivo) =>
+          this.mostrarCardapioArquivo(novo);
+        const falhar = (e: any) =>
+          this.abrirCardapioArquivo(
+            e?.error?.erro || 'Não foi possível concluir. Tente novamente.',
+          );
+
+        document
+          .getElementById('arq-input')
+          ?.addEventListener('change', (ev) => {
+            const files = Array.from(
+              (ev.target as HTMLInputElement).files ?? [],
+            );
+            if (!files.length) return;
+            const grande = files.find((f) => f.size > 5 * 1024 * 1024);
+            if (grande) {
+              this.mostrarCardapioArquivo(
+                d,
+                `"${grande.name}" é maior que 5 MB.`,
+              );
+              return;
+            }
+            Swal.showLoading();
+            this.cardapioArquivoApi
+              .enviar(files)
+              .subscribe({ next: refazer, error: falhar });
+          });
+
+        document
+          .getElementById('arq-ativo')
+          ?.addEventListener('change', (ev) => {
+            const campo = ev.target as HTMLInputElement;
+            const ligado = campo.checked;
+
+            // resposta visual imediata; o modal é redesenhado com o estado real do servidor
+            const trilho = document.getElementById('arq-trilho');
+            const bolinha = document.getElementById('arq-bolinha');
+            if (trilho)
+              trilho.style.background = ligado ? '#2ed573' : '#363b4a';
+            if (bolinha) bolinha.style.left = ligado ? '23px' : '3px';
+            campo.disabled = true;
+
+            this.cardapioArquivoApi
+              .definirAtivo(ligado)
+              .subscribe({ next: refazer, error: falhar });
+          });
+
+        itens.forEach((it, i) => {
+          document
+            .getElementById(`arq-rm-${i}`)
+            ?.addEventListener('click', () => {
+              Swal.showLoading();
+              this.cardapioArquivoApi
+                .remover(it.tipo, it.url)
+                .subscribe({ next: refazer, error: falhar });
+            });
         });
       },
     });

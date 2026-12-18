@@ -2,6 +2,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostBinding,
+  HostListener,
   OnDestroy,
   OnInit,
   inject,
@@ -16,7 +18,7 @@ import {
 } from '../../models/cardapio.models';
 import { CardapioApiService } from '../../services/cardapio-api.service';
 import { CarrinhoService } from '../../services/carrinho.service';
-import { slugDaRota } from '../../utils/slug-da-rota';
+import { slugDaRota } from '../../../../utils/slug-da-rota';
 
 interface SecaoCardapio {
   categoria: Categoria;
@@ -38,6 +40,7 @@ export class CardapioPublicoComponent implements OnInit, OnDestroy {
   readonly carrinho = inject(CarrinhoService);
 
   private observador?: IntersectionObserver;
+  private slug = '';
 
   r: RestaurantePublico | null = null;
   carregando = true;
@@ -52,6 +55,19 @@ export class CardapioPublicoComponent implements OnInit, OnDestroy {
   logoFalhou = false;
   linkCopiado = false;
 
+  /**
+   * Só vale DENTRO do painel do dono (iframe): `?preview=1` troca a fonte dos
+   * dados para a rota autenticada de preview e `&edit=1` liga o modo edição.
+   * Aberto fora de um iframe, o parâmetro é ignorado e a página é a pública.
+   */
+  emPreview = false;
+  modoEdicao = false;
+
+  @HostBinding('class.modo-edicao')
+  get classeEdicao(): boolean {
+    return this.modoEdicao;
+  }
+
   get linkContato(): string {
     return `https://wa.me/${this.r?.whatsapp ?? ''}`;
   }
@@ -61,33 +77,83 @@ export class CardapioPublicoComponent implements OnInit, OnDestroy {
     s.categoria.id;
 
   ngOnInit(): void {
-    const slug = slugDaRota(this.route);
-    this.carrinho.iniciar(slug);
+    this.slug = slugDaRota(this.route);
+    this.carrinho.iniciar(this.slug);
 
-    this.api
-      .obter(slug)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (r) => {
-          this.r = r;
-          this.titulo.setTitle(r.nome);
-          this.montar(r);
-          this.carregando = false;
-          setTimeout(() => this.observarSecoes());
-        },
-        error: () => {
-          this.carregando = false;
-        },
-      });
+    const q = this.route.snapshot.queryParamMap;
+    this.emPreview = q.get('preview') === '1' && window.parent !== window;
+    this.modoEdicao = this.emPreview && q.get('edit') === '1';
+
+    this.carregar();
   }
 
   ngOnDestroy(): void {
     this.observador?.disconnect();
   }
 
+  /** Busca (ou rebusca) o cardápio. Na recarga não volta ao esqueleto: a tela só atualiza. */
+  private carregar(): void {
+    const fonte$ = this.emPreview
+      ? this.api.obterPreview()
+      : this.api.obter(this.slug);
+
+    fonte$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (r) => {
+        this.r = r;
+        this.titulo.setTitle(r.nome);
+        this.montar(r);
+        this.carregando = false;
+        setTimeout(() => this.observarSecoes());
+      },
+      error: () => {
+        this.carregando = false;
+      },
+    });
+  }
+
   abrir(produto: Produto): void {
+    if (this.modoEdicao) {
+      this.avisarPainel({ tipo: 'editar-produto', id: produto.id });
+      return;
+    }
     this.produtoAberto = produto;
   }
+
+  // ------------------------------------------------------------------
+  // Modo edição: conversa com o painel do dono (mesma origem)
+  // ------------------------------------------------------------------
+  editarCapa(): void {
+    this.avisarPainel({ tipo: 'editar-capa' });
+  }
+
+  editarLogo(): void {
+    this.avisarPainel({ tipo: 'editar-logo' });
+  }
+
+  /** `categoria` é o NOME da categoria (o painel grava o nome, não o id/slug). */
+  novoProduto(categoria?: string): void {
+    this.avisarPainel({ tipo: 'novo-produto', categoria });
+  }
+
+  @HostListener('window:message', ['$event'])
+  aoReceberMensagem(e: MessageEvent): void {
+    // só aceita mensagem do painel que hospeda este iframe, na mesma origem
+    if (!this.emPreview) return;
+    if (e.origin !== window.location.origin || e.source !== window.parent) return;
+    if (e.data?.origem === 'painel' && e.data?.tipo === 'recarregar') {
+      this.carregar();
+    }
+  }
+
+  private avisarPainel(msg: Record<string, unknown>): void {
+    if (!this.emPreview) return;
+    window.parent.postMessage(
+      { origem: 'cardapio-preview', ...msg },
+      window.location.origin,
+    );
+  }
+
+  // ------------------------------------------------------------------
 
   selecionarAba(aba: 'cardapio' | 'informacoes'): void {
     this.aba = aba;

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import Swal from 'sweetalert2';
+import { environment } from '../../../../environments/environment';
 
 interface Restaurante {
   _id: string;
@@ -30,7 +31,7 @@ export class RestaurantesComponent implements OnInit {
   modalAberto = false;
   editando = false;
   form: Partial<Restaurante> = {};
-  private apiUrl = 'http://localhost:3000';
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 

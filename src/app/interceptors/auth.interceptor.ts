@@ -6,16 +6,13 @@ import {
   HttpInterceptor,
   HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject } from 'rxjs';
-import { catchError, filter, switchMap, take } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-
-  constructor(
-    private auth: AuthService,
-  ) {}
+  constructor(private auth: AuthService) {}
 
   intercept(
     req: HttpRequest<any>,
@@ -40,30 +37,18 @@ export class AuthInterceptor implements HttpInterceptor {
     });
   }
 
-  // auth.interceptor.ts
   private handle401(req: HttpRequest<any>, next: HttpHandler) {
-    if (this.auth.isRefreshing) {
-      return this.auth.refreshSubject.pipe(
-        filter((t) => t !== null),
-        take(1),
-        switchMap((token) => next.handle(this.addToken(req, token!))),
-      );
-    }
-
-    this.auth.isRefreshing = true;
-    this.auth.refreshSubject.next(null);
-
-    return this.auth.refresh().pipe(
-      switchMap((res: any) => {
-        this.auth.isRefreshing = false;
-        this.auth.refreshSubject.next(res.accessToken);
-        return next.handle(this.addToken(req, res.accessToken));
-      }),
+    // renovarToken() é compartilhado: se várias requisições tomam 401 juntas
+    // (ou o timer/socket já estão renovando), todas aproveitam o mesmo refresh.
+    return this.auth.renovarToken().pipe(
+      // O catchError fica ANTES do switchMap, só pro refresh. Antes ele ficava
+      // depois e pegava também o erro da requisição repetida: um 400/404/500
+      // nela, com o token já renovado, deslogava o usuário.
       catchError((err) => {
-        this.auth.isRefreshing = false;
         this.auth.logout();
         return throwError(() => err);
       }),
+      switchMap((token) => next.handle(this.addToken(req, token))),
     );
   }
 }

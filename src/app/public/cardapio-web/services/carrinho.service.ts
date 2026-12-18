@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ItemCarrinho, OpcaoEscolhida, Produto } from '../models/cardapio.models';
 
-const LIMITE_POR_ITEM = 99;
+const LIMITE_POR_ITEM = 50;
 
 @Injectable({ providedIn: 'root' })
 export class CarrinhoService {

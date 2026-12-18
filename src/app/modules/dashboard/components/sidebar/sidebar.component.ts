@@ -62,7 +62,7 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     this.calcularTicketMedio();
     this.calcularGrafico();
     this.calcularMaisVendidos();
-    this.renderChart(); 
+    this.renderChart();
   }
 
   private calcularGrafico(): void {
@@ -116,11 +116,19 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     const contagem: Record<string, number> = {};
     todos.forEach((pedido) => {
       pedido.carrinho.forEach((item) => {
-        const nome = item
-          .replace(/^\d+x\s*/i, '')
-          .replace(/\s*\(R\$.*?\)/g, '')
-          .trim();
-        contagem[nome] = (contagem[nome] || 0) + 1;
+        // "2x X-Salada (R$ 50.00) — + Bacon | sem tomate" -> qtd 2, nome "X-Salada"
+        const m = item.match(/^(\d+)x\s+(.+?)\s+\(R\$/i);
+        const nome = m
+          ? m[2].trim()
+          : item
+              .replace(/^\d+x\s*/i, '')
+              .replace(/\s*\(R\$.*?\)/g, '')
+              .trim();
+
+        if (nome.toLowerCase() === 'taxa de entrega') return;
+
+        const qtd = m ? parseInt(m[1], 10) : 1;
+        contagem[nome] = (contagem[nome] || 0) + qtd;
       });
     });
 

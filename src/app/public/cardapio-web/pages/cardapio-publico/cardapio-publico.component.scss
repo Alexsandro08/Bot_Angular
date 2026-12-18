@@ -35,12 +35,15 @@
 }
 
 .marca {
-  max-width: 320px;
-  overflow: hidden;
+  flex: 0 0 auto;
+  max-width: 200px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 22px;
-  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis; // nome grande vira "Restaurante Nordest..."
+  color: #e26a24;
 }
 
 .links {
@@ -423,3 +426,99 @@ h1 {
 // ---------- carregando ----------
 .sk-identidade { padding: 80px 16px 32px; display: grid; justify-items: center; gap: 12px; }
 .sk-grade { display: grid; gap: 24px; padding: 24px 16px; }
+
+
+/* ====================================================================
+   COLAR NO FIM do cardapio-publico.component.scss
+   Só aparece dentro do iframe de edição do painel (`?preview=1&edit=1`).
+   Troca #1f6feb pela cor de destaque da sua paleta, se quiser.
+   ==================================================================== */
+
+.faixa-edicao {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 8px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: #1f6feb;
+  color: #fff;
+}
+
+/* botões "Trocar capa" / "Trocar logo" sobre a capa */
+.editar-capa-acoes {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+.editar-flutuante {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  &:hover {
+    background: rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* "+ Novo produto" ao fim de cada categoria */
+.btn-novo-produto {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px dashed #1f6feb;
+  background: rgba(31, 111, 235, 0.06);
+  color: #1f6feb;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover {
+    background: rgba(31, 111, 235, 0.14);
+  }
+}
+
+/* cada card ganha moldura e a etiqueta "Editar" ao passar o mouse */
+:host(.modo-edicao) app-produto-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  border-radius: 24px;
+  outline: 2px dashed transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s;
+
+  &:hover {
+    outline-color: #1f6feb;
+  }
+  &::after {
+    content: "Editar";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #1f6feb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+}
+
+/* no modo edição o carrinho não funciona (é só uma prévia) */
+:host(.modo-edicao) .bolsa {
+  pointer-events: none;
+  opacity: 0.45;
+}

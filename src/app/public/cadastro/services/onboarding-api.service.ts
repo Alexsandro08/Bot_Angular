@@ -12,6 +12,7 @@ interface OnboardingStatusResponse {
   autenticado: boolean;
   restauranteJaPreenchido: boolean;
   cardapioJaEnviado: boolean;
+  plano?: 'basico' | 'pro';
 }
 
 /**

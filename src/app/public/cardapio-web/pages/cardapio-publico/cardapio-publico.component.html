@@ -11,9 +11,16 @@
 
 <ng-container *ngIf="!carregando && r">
 
+  <!-- só no iframe de edição do painel -->
+  <div class="faixa-edicao" *ngIf="modoEdicao" role="status">
+    Modo edição: toque num produto para editar
+  </div>
+
   <!-- barra do topo (só desktop) -->
   <nav class="navbar" aria-label="Navegação principal">
-    <span class="marca"><img src="L" alt="logo"></span>
+    <span class="marca">
+      <span class="marca">{{ r.nome }}</span>
+    </span>
     <div class="links">
       <button type="button" [class.ativo]="false" (click)="irParaTopo()">Início</button>
       <button type="button" [class.ativo]="aba === 'cardapio'" (click)="verCardapio()">Cardápio</button>
@@ -40,6 +47,11 @@
         <button type="button" class="compartilhar" (click)="compartilhar()" aria-label="Compartilhar cardápio">
           <app-cw-icone nome="compartilhar" [tamanho]="18"></app-cw-icone>
         </button>
+
+        <div class="editar-capa-acoes" *ngIf="modoEdicao">
+          <button type="button" class="editar-flutuante" (click)="editarCapa()">Trocar capa</button>
+          <button type="button" class="editar-flutuante" (click)="editarLogo()">Trocar logo</button>
+        </div>
       </div>
 
       <div class="identidade">
@@ -109,7 +121,14 @@
             <app-produto-card *ngFor="let p of s.produtos; trackBy: trackPorId"
                               [produto]="p" (abrir)="abrir($event)"></app-produto-card>
           </div>
+          <button type="button" class="btn-novo-produto" *ngIf="modoEdicao" (click)="novoProduto(s.categoria.nome)">
+            + Novo produto em {{ s.categoria.nome }}
+          </button>
         </section>
+
+        <button type="button" class="btn-novo-produto" *ngIf="modoEdicao && !secoes.length" (click)="novoProduto()">
+          + Adicionar o primeiro produto
+        </button>
       </main>
     </ng-container>
 
@@ -133,7 +152,7 @@
 
   <app-produto-modal *ngIf="produtoAberto" [produto]="produtoAberto" (fechar)="produtoAberto = null"></app-produto-modal>
 
-  <app-barra-carrinho></app-barra-carrinho>
+  <app-barra-carrinho *ngIf="!modoEdicao"></app-barra-carrinho>
 </ng-container>
 
 <div class="pagina vazio" *ngIf="!carregando && !r">

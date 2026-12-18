@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpEventType } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { OnboardingApiService } from '../../services/onboarding-api.service';
 import { WizardStateService } from '../../services/wizard-state.service';
 
-const MAX_FOTOS = 10;
+const MAX_ARQUIVOS = 10;
 const MAX_TAMANHO_MB = 5;
-const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
+const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp'];
+const TIPO_PDF = 'application/pdf';
 
 @Component({
   selector: 'app-cardapio',
@@ -14,10 +15,11 @@ const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
   styleUrls: ['./cardapio.component.scss'],
   standalone: false,
 })
-export class CardapioComponent {
+export class CardapioComponent implements OnInit {
   erro = '';
   enviando = false;
   mostrarAvisoPular = false;
+  plano: 'basico' | 'pro' | null = null;
 
   constructor(
     public wizard: WizardStateService,
@@ -25,29 +27,56 @@ export class CardapioComponent {
     private router: Router,
   ) {}
 
+  ngOnInit(): void {
+    this.api.status().subscribe({
+      next: (s) => (this.plano = s.plano ?? null),
+      error: () => (this.plano = null),
+    });
+  }
+
+  /** Só Pro pode pular. É conveniência de tela: o backend também barra no /finalizar. */
+  get obrigatorio(): boolean {
+    return this.plano !== 'pro';
+  }
+
+  ehPdf(file: File): boolean {
+    return file.type === TIPO_PDF;
+  }
+
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files) return;
 
     this.erro = '';
     const arquivosValidos: File[] = [];
+    let pdfs = this.wizard.cardapioFotos.filter((f) =>
+      this.ehPdf(f.file),
+    ).length;
 
     for (const file of Array.from(input.files)) {
-      if (!TIPOS_ACEITOS.includes(file.type)) {
-        this.erro = `"${file.name}" não é uma imagem válida (use JPG, PNG ou WebP).`;
+      const pdf = this.ehPdf(file);
+      if (!pdf && !TIPOS_IMAGEM.includes(file.type)) {
+        this.erro = `"${file.name}" não é válido (use JPG, PNG, WebP ou PDF).`;
         continue;
       }
       if (file.size > MAX_TAMANHO_MB * 1024 * 1024) {
         this.erro = `"${file.name}" é maior que ${MAX_TAMANHO_MB}MB.`;
         continue;
       }
+      if (pdf) {
+        if (pdfs >= 1) {
+          this.erro = 'Envie apenas um PDF.';
+          continue;
+        }
+        pdfs++;
+      }
       arquivosValidos.push(file);
     }
 
     const totalDepois =
       this.wizard.cardapioFotos.length + arquivosValidos.length;
-    if (totalDepois > MAX_FOTOS) {
-      this.erro = `Máximo de ${MAX_FOTOS} fotos. Remova alguma antes de adicionar mais.`;
+    if (totalDepois > MAX_ARQUIVOS) {
+      this.erro = `Máximo de ${MAX_ARQUIVOS} arquivos. Remova algum antes de adicionar mais.`;
       return;
     }
 
@@ -60,6 +89,10 @@ export class CardapioComponent {
   }
 
   solicitarPular(): void {
+    if (this.obrigatorio) {
+      this.erro = 'No seu plano o cardápio em foto ou PDF é obrigatório.';
+      return;
+    }
     this.mostrarAvisoPular = true;
   }
 
@@ -97,10 +130,11 @@ export class CardapioComponent {
           this.router.navigate(['/cadastro/confirmacao']);
         }
       },
-      error: () => {
+      error: (e: any) => {
         this.wizard.cardapioFotos.forEach((f) => (f.uploadStatus = 'erro'));
         this.enviando = false;
-        this.erro = 'Falha ao enviar as fotos. Tente novamente.';
+        this.erro =
+          e?.error?.error || 'Falha ao enviar os arquivos. Tente novamente.';
       },
     });
   }

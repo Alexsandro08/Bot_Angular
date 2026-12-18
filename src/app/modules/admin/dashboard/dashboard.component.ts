@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 interface Stats {
   total: number;
@@ -26,7 +27,7 @@ export class DashboardComponent implements OnInit {
   stats: Stats = { total: 0, ativos: 0, expirados: 0, ilimitados: 0, expirando: 0 };
   recentes: Restaurante[] = [];
   today = new Date();
-  private apiUrl = 'http://localhost:3000';
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
